@@ -14,7 +14,7 @@ export const Dasha: React.FC = () => {
     >
       <Card style={{ textAlign: 'center', padding: 28, flex: '1 1 240px' }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-          <DashaAvatar size={150} talking={streaming} />
+          <DashaAvatar size={340} talking={streaming} fullBody />
         </div>
         <div style={{ fontFamily: "'Manrope', sans-serif", fontWeight: 700, fontSize: 20 }}>
           Dasha

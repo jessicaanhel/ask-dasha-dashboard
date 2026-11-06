@@ -5,6 +5,9 @@ import { COLORS, RADIUS } from '../../theme/tokens';
 import { DashaAvatar } from './DashaAvatar';
 import { DashaChat } from './DashaChat';
 
+// Height of the standing Dasha in the corner, in px
+const FIGURE_HEIGHT = 230;
+
 // Floating Dasha in the corner of every page; opens a small chat panel
 export const DashaWidget: React.FC = () => {
   const { widgetOpen, setWidgetOpen, streaming } = useDasha();
@@ -22,7 +25,8 @@ export const DashaWidget: React.FC = () => {
           style={{
             position: 'absolute',
             right: 0,
-            bottom: 80,
+            // Opens above the standing Dasha (FIGURE_HEIGHT) with a small gap
+            bottom: FIGURE_HEIGHT + 12,
             width: 380,
             maxWidth: 'calc(100vw - 32px)',
             height: 520,
@@ -79,14 +83,14 @@ export const DashaWidget: React.FC = () => {
         title="Ask Dasha"
         style={{
           padding: 0,
-          border: `2px solid ${COLORS.surface}`,
-          borderRadius: '50%',
-          background: COLORS.surface,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
+          border: 'none',
+          background: 'transparent',
+          // drop-shadow follows her outline; a box-shadow would draw a rectangle
+          filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.25))',
           cursor: 'pointer',
         }}
       >
-        <DashaAvatar size={60} talking={streaming} />
+        <DashaAvatar size={FIGURE_HEIGHT} talking={streaming} fullBody />
       </button>
     </div>
   );
