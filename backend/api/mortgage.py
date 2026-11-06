@@ -1,6 +1,7 @@
 import requests
 from flask import Blueprint, jsonify, request
 
+from scrapers.apartment import get_apartment
 from scrapers.cbs_house_prices import (
     NETHERLANDS,
     get_sale_prices,
@@ -187,6 +188,57 @@ def postcode_stats():
         },
     }
     return data_response(stats, "live")
+
+
+# WOZ values change once a year and BAG rarely, so a day is plenty
+APARTMENT_CACHE_SECONDS = 24 * 3600
+
+
+@mortgage_bp.route("/api/mortgage/apartment")
+def apartment():
+    # Unlike the area lookup this needs the full postcode: "1062" alone matches many streets
+    postcode = request.args.get("postcode", "").replace(" ", "").upper()
+    number = request.args.get("number", "").strip()
+    addition = request.args.get("addition", "").replace(" ", "").upper()
+
+    digits, letters = postcode[:4], postcode[4:]
+    if not (
+        len(postcode) == 6
+        and digits.isdigit()
+        and 1000 <= int(digits) <= 9999
+        and letters.isalpha()
+        and letters.isascii()
+    ):
+        return jsonify({"error": "Enter a full Dutch postcode, e.g. 1062KT"}), 400
+    if not (number.isdigit() and 1 <= int(number) <= 99999):
+        return jsonify({"error": "'number' must be a house number between 1 and 99999"}), 400
+    # A leading dash is how people often write it ("10-2"), so it's allowed and dropped later
+    bare_addition = addition.lstrip("-")
+    addition_is_valid = bare_addition == "" or (bare_addition.isalnum() and bare_addition.isascii())
+    if len(addition) > 6 or not addition_is_valid:
+        return jsonify({"error": "'addition' must be letters or digits, e.g. A or 2"}), 400
+
+    try:
+        payload = cached(
+            f"apartment:{postcode}:{number}:{bare_addition}",
+            APARTMENT_CACHE_SECONDS,
+            lambda: get_apartment(postcode, int(number), bare_addition),
+        )
+    except (requests.RequestException, KeyError, ValueError):
+        return jsonify({"error": "Could not load address data"}), 502
+
+    if not payload["found"]:
+        # The options let the user pick the right apartment, e.g. 611-2 instead of 611
+        return (
+            jsonify(
+                {
+                    "error": f"No address {postcode} {number}{addition}",
+                    "options": payload["options"],
+                }
+            ),
+            404,
+        )
+    return data_response(payload, "live")
 
 
 def sale_price_summary(region_key):

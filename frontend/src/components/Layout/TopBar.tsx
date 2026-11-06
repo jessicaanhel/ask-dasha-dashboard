@@ -2,7 +2,7 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 
 const TITLES: Record<string, string> = {
-  '/mortgage': 'Mortgage Calculator',
+  '/mortgage': 'Dutch Mortgage Calculator',
   '/dasha': 'Ask Dasha',
 };
 

@@ -7,6 +7,7 @@ import { thStyle, tdStyle } from '../components/UI/table';
 import { SliderField } from '../components/Mortgage/SliderField';
 import { MilestonesTable, MortgageMilestone } from '../components/Mortgage/MilestonesTable';
 import { BankRatesPanel } from '../components/Mortgage/BankRatesPanel';
+import { ApartmentPanel } from '../components/Mortgage/ApartmentPanel';
 import { AreaPanel } from '../components/Mortgage/AreaPanel';
 import {
   MortgageYear,
@@ -456,6 +457,17 @@ export const Mortgage: React.FC = () => {
         </div>
       </Card>
 
+      <Card style={{ marginTop: 20 }}>
+        <AreaPanel
+          onUseGrowth={(percent) => updateInput('priceGrowthPercent', String(percent))}
+          onUseWoz={(value) => updateInput('wozValue', String(Math.round(value)))}
+        />
+        <ApartmentPanel
+          onUseGrowth={(percent) => updateInput('priceGrowthPercent', String(percent))}
+          onUseWoz={(value) => updateInput('wozValue', String(Math.round(value)))}
+        />
+      </Card>
+
       {milestones.length > 0 && (
         <Card style={{ marginTop: 20 }}>
           <div style={sectionTitleStyle}>Loan vs interest over time</div>
@@ -479,7 +491,7 @@ export const Mortgage: React.FC = () => {
               onChange={(e) => setPlanToSell(e.target.checked)}
               style={{ accentColor: COLORS.accent }}
             />
-            I plan to sell — show profit if I sell after 5, 10, 15… years
+            Open selling calculator
           </label>
           {planToSell && (
             <div
@@ -503,12 +515,6 @@ export const Mortgage: React.FC = () => {
                 />
               ))}
             </div>
-          )}
-          {planToSell && (
-            <AreaPanel
-              onUseGrowth={(percent) => updateInput('priceGrowthPercent', String(percent))}
-              onUseWoz={(value) => updateInput('wozValue', String(Math.round(value)))}
-            />
           )}
           <MilestonesTable milestones={milestones} showSale={planToSell} />
           {planToSell && (
