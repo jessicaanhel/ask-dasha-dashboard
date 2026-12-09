@@ -73,15 +73,6 @@ export const pagesEn: PagesContent = {
       '(annuity, 30 years) and a WOZ value of €450,000 that is €2,029 gross and about €1,540 net in the first month.',
     sections: [
       {
-        heading: 'How it is calculated',
-        paragraphs: [
-          'Refund per month = (interest − eigenwoningforfait ÷ 12) × deduction rate. In 2026 the deduction rate ' +
-            'is at most 37.56% and the eigenwoningforfait is 0.35% of the WOZ value.',
-          'Example: interest in month 1 = €420,000 × 4.1% ÷ 12 = €1,435. Forfait = €450,000 × 0.35% ÷ 12 = €131. ' +
-            'Refund = (€1,435 − €131) × 37.56% ≈ €490. Net = €2,029 − €490 = €1,540.',
-        ],
-      },
-      {
         heading: 'Why the net cost goes up over time',
         paragraphs: [
           'With an annuity the interest part shrinks every year, and so does your refund. In this example the ' +
@@ -325,6 +316,18 @@ export const pagesEn: PagesContent = {
             'in one go after your tax return.',
         ],
       },
+      {
+        heading: 'Finding a mortgage advisor',
+        paragraphs: [
+          'Real, independent reviews of Dutch mortgage advisors are on Advieskeuze.nl. Look for recent ' +
+            'reviews from people in a situation like yours, for example other expats.',
+          'Check that the advisor is licensed in the AFM register (afm.nl) and is a member of Kifid, the Dutch ' +
+            'complaints institute for financial services.',
+          'Ask before you start: are you independent, or do you work with a few fixed lenders? Do I pay a fixed ' +
+            'fee or commission? Is it advice (advies), or only arranging the mortgage you chose ' +
+            '(bemiddeling)? Can we do everything in English?',
+        ],
+      },
     ],
     faq: [
       {
@@ -338,6 +341,175 @@ export const pagesEn: PagesContent = {
         answer:
           'If the home is your main residence and you pay Dutch income tax on it, the same rules apply as for ' +
           'anyone else. With income or a home abroad, check your situation with a tax advisor.',
+      },
+    ],
+  },
+
+  blog: {
+    title: 'Blog: Dutch mortgages and housing in plain English | Ask Dasha',
+    description:
+      'Background on Dutch mortgages: buyer’s costs, fixed-rate periods, the mortgage interest deduction and more. General information in plain English, not financial advice.',
+    heading: 'Blog',
+    menuLabel: 'Blog',
+    intro:
+      'Background on Dutch mortgages and housing, in plain English. General information, not financial ' +
+      'advice: for your own situation, a licensed mortgage advisor is the right person.',
+  },
+
+  postBuyingCosts: {
+    title: 'What does buying a home cost on top of the price? | Ask Dasha',
+    description:
+      'Transfer tax, notary, valuation and advice: which costs come on top of the price when buying a home in the Netherlands, and what k.k. and v.o.n. mean.',
+    heading: 'What does buying a home cost on top of the price?',
+    menuLabel: 'Costs of buying a home',
+    intro:
+      'For an existing home you pay buyer’s costs (kosten koper) on top of the price. They are one-off, but ' +
+      'you can’t include them in the mortgage: a Dutch mortgage is normally at most 100% of the home’s value, ' +
+      'so these costs come from your own money.',
+    sections: [
+      {
+        heading: 'Transfer tax (overdrachtsbelasting)',
+        paragraphs: [
+          'Usually the biggest item: 2% of the price for a home you live in yourself. If you are 18 to 35 and ' +
+            'buy your first home below a price limit, you can get the starter’s exemption once and pay 0%. The ' +
+            'price limit changes every year. Investors pay a higher rate.',
+        ],
+      },
+      {
+        heading: 'Notary (notaris)',
+        paragraphs: [
+          'The notary draws up the transfer deed (the home becomes yours) and the mortgage deed, and registers ' +
+            'both with the Kadaster. Fees differ between notaries, so comparing quotes pays off.',
+        ],
+      },
+      {
+        heading: 'Valuation, advice and guarantees',
+        paragraphs: [
+          'Your lender usually wants a valuation report (taxatierapport). You also pay for mortgage advice or ' +
+            'brokerage; fees differ a lot between advisors.',
+          'When you sign the purchase contract, the seller often asks for a 10% deposit (waarborgsom). Without ' +
+            'that money free, a bank guarantee (bankgarantie) works instead, for a small percentage of the amount.',
+          'With NHG you pay a one-off guarantee fee over the loan amount.',
+        ],
+      },
+      {
+        heading: 'k.k. or v.o.n. in a listing',
+        paragraphs: [
+          'k.k. (kosten koper): the costs above come on top of the asking price. v.o.n. (vrij op naam): the ' +
+            'seller pays them and they are included in the price, common for new builds.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: 'Can I include the buyer’s costs in my mortgage?',
+        answer:
+          'Normally not: the mortgage can be at most 100% of the home’s value. Only for energy-saving ' +
+          'improvements can you borrow up to 106%.',
+      },
+      {
+        question: 'Are buyer’s costs tax deductible?',
+        answer:
+          'Partly: the costs of getting the mortgage, such as advice, valuation, the mortgage deed and the NHG ' +
+          'fee, are deductible in the year you buy. Transfer tax and the transfer deed are not.',
+      },
+    ],
+  },
+
+  postFixedRate: {
+    title: 'Choosing a fixed-rate period for a Dutch mortgage | Ask Dasha',
+    description:
+      'Short or long fixed-rate period? The difference, what a rate reflection period means, and what happens when your fixed-rate period ends.',
+    heading: 'Choosing a fixed-rate period',
+    menuLabel: 'Choosing a fixed-rate period',
+    intro:
+      'The fixed-rate period (rentevaste periode) is how long your mortgage rate stays fixed, for example 10 ' +
+      'or 20 years. While it runs, your monthly cost doesn’t change because of interest rates, whatever the market does.',
+    sections: [
+      {
+        heading: 'Short or long',
+        paragraphs: [
+          'A shorter period often has a lower rate, but afterwards you get the rate of that moment, which can be ' +
+            'higher or lower. A longer period often costs a bit more, but you know exactly where you stand for ' +
+            'longer. Which fits depends on how much certainty you want and how much room your budget has if rates rise.',
+          'The main page shows today’s rate for each fixed-rate period, per lender.',
+        ],
+      },
+      {
+        heading: 'Rate reflection period (rentebedenktijd)',
+        paragraphs: [
+          'Many lenders offer one: if rates drop between your offer and signing at the notary, you get the lower ' +
+            'rate; if they rise, you keep your offer. Conditions differ per lender.',
+        ],
+      },
+      {
+        heading: 'When the period ends',
+        paragraphs: [
+          'Your lender makes a new rate offer. You can choose a new period, or move to another lender without a penalty.',
+          'Moving during the period, or repaying more than the penalty-free amount, can cost a prepayment ' +
+            'penalty (boeterente), mainly when rates have fallen since you took the loan.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: 'What is boeterente?',
+        answer:
+          'A fee your lender can charge if you repay more than allowed without penalty during the fixed-rate ' +
+          'period, for example to refinance. Usually 10% (sometimes 20%) a year can be repaid penalty-free.',
+      },
+      {
+        question: 'Can I switch lenders when my fixed-rate period ends?',
+        answer:
+          'Yes, at the end of the fixed-rate period you can move to another lender without a penalty.',
+      },
+    ],
+  },
+
+  postTaxRefund: {
+    title: 'Dutch mortgage interest deduction: getting your refund | Ask Dasha',
+    description:
+      'When you qualify for the Dutch mortgage interest deduction, how much you get back, and whether you get it monthly or after your tax return.',
+    heading: 'The mortgage interest deduction: how and when you get it back',
+    menuLabel: 'Getting your interest refund',
+    intro:
+      'With the mortgage interest deduction (hypotheekrenteaftrek) you deduct the interest on the loan for ' +
+      'your own home from your income. You pay less tax, so your net monthly cost is lower than what you pay the bank.',
+    sections: [
+      {
+        heading: 'When do you qualify?',
+        paragraphs: [
+          'The home is your main residence, and the loan is for buying, renovating or maintaining it. For loans ' +
+            'from 2013 onwards you must repay at least on an annuity or linear basis, so the loan is paid off in ' +
+            '30 years. The deduction lasts at most 30 years.',
+        ],
+      },
+      {
+        heading: 'How much do you get back?',
+        paragraphs: [
+          'In 2026 the deduction rate is at most 37.56%, even in a higher tax bracket. The eigenwoningforfait ' +
+            '(notional rental value, 0.35% of the WOZ value for most homes) is subtracted. The more interest you ' +
+            'pay, the more you get back, so with an annuity the refund is highest at the start.',
+        ],
+      },
+      {
+        heading: 'Monthly or once a year',
+        paragraphs: [
+          'Ask the Belastingdienst for a provisional assessment (voorlopige aanslag) and you get the refund every ' +
+            'month. Otherwise you get it in one go after your income tax return.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: 'Do I need to do anything to get the refund monthly?',
+        answer:
+          'Yes: request a provisional assessment in Mijn Belastingdienst, and update it when your interest or income changes.',
+      },
+      {
+        question: 'Is an interest-only mortgage deductible?',
+        answer:
+          'Not for loans taken out from 2013 onwards. Older loans have transitional rules; check your own situation.',
       },
     ],
   },

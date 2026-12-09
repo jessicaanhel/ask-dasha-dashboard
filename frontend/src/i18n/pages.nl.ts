@@ -82,15 +82,6 @@ export const pagesNl: PagesContent = {
       'netto in de eerste maand.',
     sections: [
       {
-        heading: 'Zo reken je het uit',
-        paragraphs: [
-          'Teruggave per maand = (rente − eigenwoningforfait ÷ 12) × aftrektarief. In 2026 is het aftrektarief ' +
-            'maximaal 37,56% en het eigenwoningforfait 0,35% van de WOZ-waarde.',
-          'Voorbeeld: rente in maand 1 = €420.000 × 4,1% ÷ 12 = €1.435. Forfait = €450.000 × 0,35% ÷ 12 = €131. ' +
-            'Teruggave = (€1.435 − €131) × 37,56% ≈ €490. Netto = €2.029 − €490 = €1.540.',
-        ],
-      },
-      {
         heading: 'Waarom stijgt je netto maandlast?',
         paragraphs: [
           'Bij annuïteit daalt het rentedeel elk jaar, en daarmee ook je teruggave. Je netto maandlast gaat in ' +
@@ -355,6 +346,18 @@ export const pagesNl: PagesContent = {
             'plaats van in één keer na je aangifte.',
         ],
       },
+      {
+        heading: 'Een hypotheekadviseur vinden',
+        paragraphs: [
+          'Echte, onafhankelijke beoordelingen van adviseurs vind je op Advieskeuze.nl. Kijk vooral naar ' +
+            'recente reviews van mensen in een situatie zoals de jouwe.',
+          'Controleer of de adviseur een vergunning heeft in het register van de AFM (afm.nl) en is ' +
+            'aangesloten bij het Kifid, het klachteninstituut voor financiële diensten.',
+          'Vraag vooraf: werk je onafhankelijk of met een paar vaste geldverstrekkers? Betaal ik een vast ' +
+            'bedrag of een provisie? Is het advies, of alleen bemiddeling (je kiest zelf, de adviseur regelt ' +
+            'de aanvraag)? En voor expats: kan het gesprek in het Engels?',
+        ],
+      },
     ],
     faq: [
       {
@@ -368,6 +371,181 @@ export const pagesNl: PagesContent = {
         answer:
           'Bij k.k. betaal je als koper de kosten zelf; bij v.o.n. (vrij op naam) zitten ze al in de prijs en ' +
           'betaalt de verkoper ze. V.o.n. zie je vooral bij nieuwbouw.',
+      },
+    ],
+  },
+
+  blog: {
+    title: 'Blog: hypotheek en wonen in gewone taal | Vraag Dasha',
+    description:
+      'Achtergrond bij je hypotheek: kosten koper, rentevaste periode, hypotheekrenteaftrek en meer. Algemene informatie in gewone taal, geen financieel advies.',
+    heading: 'Blog',
+    menuLabel: 'Blog',
+    intro:
+      'Achtergrond bij je hypotheek en wonen, in gewone taal. Algemene informatie, geen financieel advies: ' +
+      'voor je eigen situatie is een erkend hypotheekadviseur de juiste persoon.',
+  },
+
+  postBuyingCosts: {
+    title: 'Wat kost een huis kopen naast de koopprijs? | Vraag Dasha',
+    description:
+      'Overdrachtsbelasting, notaris, taxatie en advies: welke kosten komen er bij een huis kopen bovenop de koopprijs, en wat betekent k.k. of v.o.n.?',
+    heading: 'Wat kost een huis kopen naast de koopprijs?',
+    menuLabel: 'Kosten bij het kopen van een huis',
+    intro:
+      'Bij een bestaande woning betaal je naast de koopprijs de kosten koper. Die zijn eenmalig, maar je ' +
+      'kunt ze niet meefinancieren: een hypotheek mag in de regel maximaal 100% van de woningwaarde zijn, ' +
+      'dus deze kosten betaal je uit eigen geld.',
+    sections: [
+      {
+        heading: 'Overdrachtsbelasting',
+        paragraphs: [
+          'Meestal de grootste post: 2% van de koopprijs voor een huis waar je zelf gaat wonen. Ben je tussen ' +
+            'de 18 en 35 jaar en koop je voor het eerst een woning onder een prijsgrens, dan kun je één keer de ' +
+            'startersvrijstelling krijgen en betaal je 0%. De prijsgrens verandert elk jaar. Voor beleggers ' +
+            'geldt een hoger tarief.',
+        ],
+      },
+      {
+        heading: 'Notaris',
+        paragraphs: [
+          'De notaris maakt de leveringsakte (het huis wordt van jou) en de hypotheekakte, en laat beide ' +
+            'inschrijven bij het Kadaster. Notarissen rekenen verschillende tarieven, dus offertes vergelijken loont.',
+        ],
+      },
+      {
+        heading: 'Taxatie, advies en garanties',
+        paragraphs: [
+          'Je geldverstrekker wil meestal een taxatierapport. Daarnaast betaal je voor hypotheekadvies of ' +
+            'bemiddeling; die kosten verschillen veel per adviseur.',
+          'Bij het tekenen van het koopcontract vraagt de verkoper vaak een waarborgsom van 10% van de prijs. ' +
+            'Heb je dat geld niet vrij, dan kan een bankgarantie: die kost een klein percentage van het bedrag.',
+          'Kies je voor NHG, dan betaal je eenmalig een borgtochtprovisie over het leenbedrag.',
+        ],
+      },
+      {
+        heading: 'K.k. of v.o.n. in de advertentie',
+        paragraphs: [
+          'K.k. (kosten koper): de kosten hierboven komen bovenop de vraagprijs. V.o.n. (vrij op naam): de ' +
+            'verkoper betaalt ze en ze zitten al in de prijs. V.o.n. zie je vooral bij nieuwbouw.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: 'Kan ik de kosten koper meefinancieren?',
+        answer:
+          'In de regel niet: de hypotheek mag maximaal 100% van de woningwaarde zijn. Alleen voor ' +
+          'energiebesparende maatregelen mag je tot 106% lenen.',
+      },
+      {
+        question: 'Zijn kosten koper aftrekbaar?',
+        answer:
+          'Een deel wel: de kosten om de hypotheek af te sluiten, zoals advies, taxatie, de hypotheekakte en de ' +
+          'NHG-provisie, zijn in het jaar van aankoop aftrekbaar. De overdrachtsbelasting en de leveringsakte niet.',
+      },
+    ],
+  },
+
+  postFixedRate: {
+    title: 'Rentevaste periode kiezen: waar let je op? | Vraag Dasha',
+    description:
+      'Korte of lange rentevaste periode? Wat het verschil is, wat rentebedenktijd betekent en wat er gebeurt aan het einde van je rentevaste periode.',
+    heading: 'Rentevaste periode kiezen: waar let je op?',
+    menuLabel: 'Rentevaste periode kiezen',
+    intro:
+      'De rentevaste periode is hoe lang je hypotheekrente vaststaat, bijvoorbeeld 10 of 20 jaar. Zolang die ' +
+      'loopt, verandert je maandlast niet door de rente, wat er in de markt ook gebeurt.',
+    sections: [
+      {
+        heading: 'Kort of lang vast',
+        paragraphs: [
+          'Een kortere periode heeft vaak een lagere rente, maar na afloop krijg je de rente van dat moment, ' +
+            'en die kan hoger of lager zijn. Een langere periode kost vaak iets meer rente, maar je weet langer ' +
+            'precies waar je aan toe bent. Wat beter past, hangt af van hoeveel zekerheid je wilt en hoeveel ' +
+            'ruimte je budget heeft als de rente stijgt.',
+          'Op de hoofdpagina zie je per geldverstrekker de rente voor elke rentevaste periode van vandaag.',
+        ],
+      },
+      {
+        heading: 'Rentebedenktijd',
+        paragraphs: [
+          'Veel geldverstrekkers geven rentebedenktijd: daalt de rente tussen je offerte en het passeren bij de ' +
+            'notaris, dan krijg je de lagere rente. Stijgt de rente, dan houd je je aanbod. De voorwaarden ' +
+            'verschillen per geldverstrekker.',
+        ],
+      },
+      {
+        heading: 'Aan het einde van de periode',
+        paragraphs: [
+          'Je geldverstrekker doet een nieuw rentevoorstel. Je kunt dan kiezen voor een nieuwe periode, of ' +
+            'zonder boete overstappen naar een andere geldverstrekker.',
+          'Wil je tijdens de periode overstappen of meer aflossen dan boetevrij mag, dan kan de geldverstrekker ' +
+            'boeterente rekenen. Dat gebeurt vooral als de rente sinds je afsluiten gedaald is.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: 'Wat is boeterente?',
+        answer:
+          'Een vergoeding die je geldverstrekker kan vragen als je tijdens de rentevaste periode meer aflost dan ' +
+          'boetevrij mag, bijvoorbeeld om over te sluiten. Meestal mag je elk jaar 10% (soms 20%) boetevrij aflossen.',
+      },
+      {
+        question: 'Mag ik aan het einde van mijn rentevaste periode overstappen?',
+        answer:
+          'Ja, aan het einde van de rentevaste periode kun je zonder boeterente naar een andere geldverstrekker.',
+      },
+    ],
+  },
+
+  postTaxRefund: {
+    title: 'Hypotheekrenteaftrek: hoe en wanneer krijg je het terug? | Vraag Dasha',
+    description:
+      'Wanneer heb je recht op hypotheekrenteaftrek, hoeveel krijg je terug en krijg je het maandelijks of na je aangifte? Uitleg in gewone taal.',
+    heading: 'Hypotheekrenteaftrek: hoe en wanneer krijg je het terug?',
+    menuLabel: 'Hypotheekrenteaftrek terugkrijgen',
+    intro:
+      'Met hypotheekrenteaftrek trek je de rente over de lening voor je eigen huis af van je inkomen. Daardoor ' +
+      'betaal je minder belasting, en is je netto maandlast lager dan wat je aan de bank betaalt.',
+    sections: [
+      {
+        heading: 'Wanneer heb je er recht op?',
+        paragraphs: [
+          'Het huis is je hoofdverblijf, en de lening is voor het kopen, verbouwen of onderhouden ervan. Voor ' +
+            'leningen vanaf 2013 moet je minimaal annuïtair of lineair aflossen, zodat de lening in 30 jaar is ' +
+            'afgelost. De aftrek geldt maximaal 30 jaar.',
+        ],
+      },
+      {
+        heading: 'Hoeveel krijg je terug?',
+        paragraphs: [
+          'In 2026 is het aftrektarief maximaal 37,56%, ook als je in een hogere belastingschijf zit. Daarvan ' +
+            'gaat het eigenwoningforfait af: een bedrag van 0,35% van de WOZ-waarde voor de meeste woningen. ' +
+            'Hoe meer rente je betaalt, hoe meer je terugkrijgt, dus bij een annuïteit is de teruggave in het ' +
+            'begin het hoogst.',
+        ],
+      },
+      {
+        heading: 'Elke maand of één keer per jaar',
+        paragraphs: [
+          'Vraag je een voorlopige aanslag aan bij de Belastingdienst, dan krijg je de teruggave elke maand. ' +
+            'Doe je dat niet, dan krijg je het in één keer na je aangifte inkomstenbelasting.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: 'Moet ik zelf iets doen voor de maandelijkse teruggave?',
+        answer:
+          'Ja, je vraagt een voorlopige aanslag aan via Mijn Belastingdienst. Pas die aan als je rente of ' +
+          'inkomen verandert.',
+      },
+      {
+        question: 'Krijg ik aftrek bij een aflossingsvrije hypotheek?',
+        answer:
+          'Voor leningen afgesloten vanaf 2013 niet. Voor oudere leningen geldt overgangsrecht; check je eigen situatie.',
       },
     ],
   },

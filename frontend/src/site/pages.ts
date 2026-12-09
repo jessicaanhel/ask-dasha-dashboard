@@ -11,6 +11,10 @@ export type PageId =
   | 'extraOrSave'
   | 'saleProfit'
   | 'mortgageTerms'
+  | 'blog'
+  | 'postBuyingCosts'
+  | 'postFixedRate'
+  | 'postTaxRefund'
   | 'dasha'
   | 'privacy';
 
@@ -32,6 +36,16 @@ export const PAGE_PATHS: Record<PageId, Record<Language, string>> = {
   extraOrSave: { nl: '/extra-aflossen-of-sparen', en: '/en/extra-repayment-or-saving' },
   saleProfit: { nl: '/winst-verkoop-huis-berekenen', en: '/en/profit-selling-house' },
   mortgageTerms: { nl: '/hypotheekbegrippen', en: '/en/dutch-mortgage-terms' },
+  blog: { nl: '/blog', en: '/en/blog' },
+  postBuyingCosts: { nl: '/blog/kosten-huis-kopen', en: '/en/blog/costs-of-buying-a-home' },
+  postFixedRate: {
+    nl: '/blog/rentevaste-periode-kiezen',
+    en: '/en/blog/choosing-a-fixed-rate-period',
+  },
+  postTaxRefund: {
+    nl: '/blog/hypotheekrenteaftrek-terugkrijgen',
+    en: '/en/blog/getting-your-mortgage-interest-refund',
+  },
   dasha: { nl: '/vraag-dasha', en: '/en/ask-dasha' },
   privacy: { nl: '/privacy', en: '/en/privacy' },
 };
@@ -48,6 +62,25 @@ export const GUIDE_PAGES: PageId[] = [
   'saleProfit',
   'mortgageTerms',
 ];
+
+// Blog articles, newest first. A new article: add its id to PageId and PAGE_PATHS, its texts to
+// pages.nl.ts and pages.en.ts, and a line here.
+export interface BlogPost {
+  id: PageId;
+  // ISO date, shown on the article and given to search engines
+  published: string;
+  // The tool on this site that goes with the article
+  tool: PageId;
+}
+
+export const BLOG_POSTS: BlogPost[] = [
+  { id: 'postBuyingCosts', published: '2026-12-09', tool: 'saleProfit' },
+  { id: 'postFixedRate', published: '2026-12-09', tool: 'home' },
+  { id: 'postTaxRefund', published: '2026-12-09', tool: 'netMonthly' },
+];
+
+export const findBlogPost = (id: PageId | null) =>
+  BLOG_POSTS.find((post) => post.id === id) ?? null;
 
 // "/en/annuity-or-linear/" and "/en/annuity-or-linear" are the same page
 const normalize = (pathname: string) =>
