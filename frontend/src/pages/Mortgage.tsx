@@ -280,8 +280,9 @@ interface ViewSections {
 const VIEW_SECTIONS: Record<CalculatorView, ViewSections> = {
   full: {
     chart: true,
-    milestones: true,
-    sellToggle: true,
+    // "Loan vs interest over time" lives on the selling page, with the sale part open
+    milestones: false,
+    sellToggle: false,
     // Lives on its own page, "Annuity or linear"
     comparison: false,
     bankRates: true,
