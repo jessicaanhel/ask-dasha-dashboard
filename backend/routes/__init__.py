@@ -1,5 +1,5 @@
-from api.dasha import dasha_bp
-from api.mortgage import mortgage_bp
+from routes.dasha import dasha_bp
+from routes.mortgage import mortgage_bp
 
 BLUEPRINTS = [
     mortgage_bp,

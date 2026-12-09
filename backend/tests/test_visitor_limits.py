@@ -1,8 +1,8 @@
 from unittest.mock import patch
 
-from api import dasha as dasha_api
-from api import mortgage as mortgage_api
 from app import app
+from routes import dasha as dasha_api
+from routes import mortgage as mortgage_api
 from services import cache
 from services.visitor_limits import DailyBudget, VisitorLimit
 
