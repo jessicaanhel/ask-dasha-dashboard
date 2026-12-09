@@ -1,6 +1,6 @@
 import { pagesEn } from './pages.en';
 
-// All texts shown in the dashboard, in English. nl.ts must have exactly the same keys.
+// All texts shown on the site, in English. nl.ts must have exactly the same keys.
 // Texts with numbers in them are functions, so each language can put the number where it fits.
 export const en = {
   // "30 yr", "2 yr 3 mo", "5 mo"
@@ -10,7 +10,7 @@ export const en = {
   },
 
   layout: {
-    tagline: 'she helps with the numbers',
+    tagline: 'your mortgage, clearly explained',
     collapse: '« Collapse',
     languageLabel: 'Language',
     guidesTitle: 'Questions',
@@ -227,7 +227,7 @@ export const en = {
   dasha: {
     name: 'Dasha',
     pageIntro:
-      'Your dashboard assistant. She knows every tab and sees the numbers on the page you came ' +
+      'Your mortgage helper. She knows every page of this site and sees the numbers on the page you came ' +
       'from, so you can ask things like "why is linear cheaper?" or "what if I sell in 10 ' +
       'years?". The same chat is in the corner of every page.',
     pageFooter: 'Runs on Claude. Not financial or tax advice.',
@@ -247,7 +247,7 @@ export const en = {
     newChat: 'New',
     newChatHint: 'Start a new conversation',
     typing: 'typing…',
-    subtitle: 'Your dashboard assistant',
+    subtitle: 'Your mortgage helper',
     closeChat: 'Close chat',
     open: 'Ask Dasha',
     close: 'Close Dasha',

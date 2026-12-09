@@ -10,7 +10,7 @@ export const nl: Texts = {
   },
 
   layout: {
-    tagline: 'ze helpt je met de cijfers',
+    tagline: 'je hypotheek, helder uitgelegd',
     collapse: '« Inklappen',
     languageLabel: 'Taal',
     guidesTitle: 'Vragen',
@@ -228,7 +228,7 @@ export const nl: Texts = {
   dasha: {
     name: 'Dasha',
     pageIntro:
-      'Je dashboardassistent. Ze kent elk tabblad en ziet de cijfers op de pagina waar je ' +
+      'Je hypotheekhulp. Ze kent elke pagina van deze site en ziet de cijfers op de pagina waar je ' +
       'vandaan kwam, dus je kunt dingen vragen als "waarom is lineair goedkoper?" of "wat als ' +
       'ik over 10 jaar verkoop?". Dezelfde chat staat in de hoek van elke pagina.',
     pageFooter: 'Draait op Claude. Geen financieel of belastingadvies.',
@@ -249,7 +249,7 @@ export const nl: Texts = {
     newChat: 'Nieuw',
     newChatHint: 'Begin een nieuw gesprek',
     typing: 'typt…',
-    subtitle: 'Je dashboardassistent',
+    subtitle: 'Je hypotheekhulp',
     closeChat: 'Chat sluiten',
     open: 'Vraag het Dasha',
     close: 'Dasha sluiten',
