@@ -346,6 +346,18 @@ export const pagesNl: PagesContent = {
             'plaats van in één keer na je aangifte.',
         ],
       },
+      {
+        heading: 'Een hypotheekadviseur vinden',
+        paragraphs: [
+          'Echte, onafhankelijke beoordelingen van adviseurs vind je op Advieskeuze.nl. Kijk vooral naar ' +
+            'recente reviews van mensen in een situatie zoals de jouwe.',
+          'Controleer of de adviseur een vergunning heeft in het register van de AFM (afm.nl) en is ' +
+            'aangesloten bij het Kifid, het klachteninstituut voor financiële diensten.',
+          'Vraag vooraf: werk je onafhankelijk of met een paar vaste geldverstrekkers? Betaal ik een vast ' +
+            'bedrag of een provisie? Is het advies, of alleen bemiddeling (je kiest zelf, de adviseur regelt ' +
+            'de aanvraag)? En voor expats: kan het gesprek in het Engels?',
+        ],
+      },
     ],
     faq: [
       {

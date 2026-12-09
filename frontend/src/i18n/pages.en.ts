@@ -316,6 +316,18 @@ export const pagesEn: PagesContent = {
             'in one go after your tax return.',
         ],
       },
+      {
+        heading: 'Finding a mortgage advisor',
+        paragraphs: [
+          'Real, independent reviews of Dutch mortgage advisors are on Advieskeuze.nl. Look for recent ' +
+            'reviews from people in a situation like yours, for example other expats.',
+          'Check that the advisor is licensed in the AFM register (afm.nl) and is a member of Kifid, the Dutch ' +
+            'complaints institute for financial services.',
+          'Ask before you start: are you independent, or do you work with a few fixed lenders? Do I pay a fixed ' +
+            'fee or commission? Is it advice (advies), or only arranging the mortgage you chose ' +
+            '(bemiddeling)? Can we do everything in English?',
+        ],
+      },
     ],
     faq: [
       {
