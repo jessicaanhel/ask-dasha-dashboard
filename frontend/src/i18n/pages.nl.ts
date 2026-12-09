@@ -314,15 +314,19 @@ export const pagesNl: PagesContent = {
   privacy: {
     title: 'Privacy | Vraag Dasha',
     description:
-      'Hoe Vraag Dasha met je gegevens omgaat: geen cookies, geen tracking, geen account, niets opgeslagen in je browser.',
+      'Hoe Vraag Dasha met je gegevens omgaat: geen cookies, geen tracking, geen account, geen persoonsgegevens opgeslagen.',
     heading: 'Privacyverklaring',
     menuLabel: 'Privacy',
     sections: [
       {
         heading: 'In het kort',
         paragraphs: [
-          'Geen cookies, geen statistieken of tracking, geen advertenties en geen account. Deze site slaat niets ' +
-            'op in je browser. Lettertypen en scripts komen van deze site zelf, niet van Google of andere partijen.',
+          'Geen cookies, geen statistieken of tracking, geen advertenties en geen account. Lettertypen en ' +
+            'scripts komen van deze site zelf, niet van Google of andere partijen.',
+          'Je browser bewaart alleen de laatst berekende uitkomsten en hypotheekrentes (in localStorage), ' +
+            'zodat je ze nog ziet als onze server even niet reageert. Die cijfers blijven op je eigen ' +
+            'apparaat en gaan nergens heen. Adressen en chats worden niet bewaard. Wissen kan via de ' +
+            'instellingen van je browser (sitegegevens).',
         ],
       },
       {

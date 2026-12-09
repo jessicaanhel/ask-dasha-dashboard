@@ -5,6 +5,7 @@ import { thStyle, tdStyle } from '../UI/table';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { formatEur } from './YearlyPaymentsChart';
 import { useTexts } from '../../i18n/LanguageContext';
+import { OfflineNotice } from '../UI/OfflineNotice';
 import { Texts } from '../../i18n/en';
 
 type LoanType = 'annuity' | 'linear';
@@ -200,8 +201,9 @@ export const BankRatesPanel: React.FC<BankRatesPanelProps> = ({
   const autoBasis = autoRateBasis(loanAmount, wozValue);
   const rateBasis = rateBasisChoice === 'auto' ? autoBasis : rateBasisChoice;
 
-  const { data, loading, error } = useApi<RatesResponse>(
+  const { data, loading, error, cachedAt } = useApi<RatesResponse>(
     `/api/mortgage/rates?loan_type=${loanType}&rate_basis=${rateBasis}&fixed_period=${fixedPeriod}`,
+    { offlineCache: true },
   );
   const products = useMemo(() => data?.products ?? [], [data]);
 
@@ -297,9 +299,17 @@ export const BankRatesPanel: React.FC<BankRatesPanelProps> = ({
         ))}
       </div>
 
-      {error && <div style={{ fontSize: 13, color: COLORS.negative }}>{t.banks.loadFailed}</div>}
+      {error && !data && (
+        <div style={{ fontSize: 13, color: COLORS.negative }}>{t.banks.loadFailed}</div>
+      )}
+      {cachedAt && (
+        <div style={{ marginBottom: 14 }}>
+          <OfflineNotice cachedAt={cachedAt} errorStatus={null} />
+        </div>
+      )}
 
-      {!error && (
+      {/* Older saved rates: show them, with their date in the notice above */}
+      {(!error || data) && (
         <div
           style={{
             display: 'grid',

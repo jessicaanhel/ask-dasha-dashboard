@@ -3,6 +3,7 @@ import { useApi } from '../hooks/useApi';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { Card } from '../components/UI/Card';
 import { Pill } from '../components/UI/Pill';
+import { OfflineNotice } from '../components/UI/OfflineNotice';
 import { thStyle, tdStyle } from '../components/UI/table';
 import { SliderField } from '../components/Mortgage/SliderField';
 import { MilestonesTable, MortgageMilestone } from '../components/Mortgage/MilestonesTable';
@@ -281,10 +282,12 @@ export const Mortgage: React.FC<MortgageProps> = ({
   // Recalculate shortly after the user stops dragging/typing, not on every slider tick
   const debouncedInputs = useDebouncedValue(inputs, DEBOUNCE_MS);
   const allValid = Object.values(debouncedInputs).every(isValidNumber);
-  const { data, loading, error } = useApi<MortgageResponse>(
+  const { data, loading, errorStatus, cachedAt } = useApi<MortgageResponse>(
     buildEndpoint(debouncedInputs, loanType),
-    { enabled: allValid },
+    { enabled: allValid, offlineCache: true },
   );
+  // A 4xx means the inputs themselves were rejected; a server that's down is shown by OfflineNotice
+  const inputsRejected = errorStatus !== null && errorStatus >= 400 && errorStatus < 500;
 
   const summary = data?.summary;
   const yearly = data?.yearly ?? [];
@@ -320,6 +323,11 @@ export const Mortgage: React.FC<MortgageProps> = ({
   return (
     <div style={{ maxWidth: 1000 }}>
       <Card style={{ padding: 0, overflow: 'hidden' }}>
+        {(cachedAt || errorStatus === 0 || (errorStatus ?? 0) >= 500) && (
+          <div style={{ padding: '16px 24px 0' }}>
+            <OfflineNotice cachedAt={cachedAt} errorStatus={errorStatus} />
+          </div>
+        )}
         {/* Summary */}
         <div
           style={{
@@ -455,7 +463,7 @@ export const Mortgage: React.FC<MortgageProps> = ({
             <LegendItem color={TAX_REFUND_COLOR} label={t.mortgage.legendRefund} />
           </div>
           <YearlyPaymentsChart yearly={yearly} perMonth={chartPerMonth} />
-          {(error || !allValid) && (
+          {(inputsRejected || !allValid) && (
             <div style={{ fontSize: 12, color: COLORS.negative, marginTop: 8 }}>
               {t.mortgage.outOfRange}
             </div>
