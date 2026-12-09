@@ -3,6 +3,7 @@ import { apiFetch } from '../../utils/api';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { WozHistoryChart } from './AreaPanel';
 import { formatEur } from './YearlyPaymentsChart';
+import { useTexts } from '../../i18n/LanguageContext';
 
 interface ApartmentResponse {
   address: string;
@@ -26,9 +27,13 @@ interface Lookup {
   addition: string;
 }
 
+// Which message to show; the text itself comes from the chosen language, not from the server
+type LookupError = 'notFound' | 'badInput' | 'loadFailed' | 'tooMany';
+
+// Without these (the standalone WOZ page) the "Use" buttons are hidden
 interface ApartmentPanelProps {
-  onUseGrowth: (percent: number) => void;
-  onUseWoz: (value: number) => void;
+  onUseGrowth?: (percent: number) => void;
+  onUseWoz?: (value: number) => void;
 }
 
 const formatPct = (value: number | null) =>
@@ -65,11 +70,12 @@ const Fact: React.FC<{ label: string; value: string }> = ({ label, value }) => (
 );
 
 export const ApartmentPanel: React.FC<ApartmentPanelProps> = ({ onUseGrowth, onUseWoz }) => {
+  const t = useTexts();
   const [draft, setDraft] = useState<Lookup>({ postcode: '', number: '', addition: '' });
   const [lookup, setLookup] = useState<Lookup | null>(null);
 
   const [data, setData] = useState<ApartmentResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<LookupError | null>(null);
   // House numbers that do exist, when the one asked for doesn't (e.g. 611-2 instead of 611)
   const [options, setOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -96,11 +102,18 @@ export const ApartmentPanel: React.FC<ApartmentPanelProps> = ({ onUseGrowth, onU
         if (res.ok) {
           setData(json);
         } else {
-          setError(json.error ?? 'Could not load this address');
+          // 404: no such address (options may follow), 400: postcode or number not valid
+          // 429: this visitor did too many lookups in a short time
+          const errors: Record<number, LookupError> = {
+            404: 'notFound',
+            400: 'badInput',
+            429: 'tooMany',
+          };
+          setError(errors[res.status] ?? 'loadFailed');
           setOptions(json.options ?? []);
         }
       } catch {
-        if (!cancelled) setError('Could not load this address');
+        if (!cancelled) setError('loadFailed');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -150,48 +163,44 @@ export const ApartmentPanel: React.FC<ApartmentPanelProps> = ({ onUseGrowth, onU
         }}
       >
         <div>
-          <div style={{ fontWeight: 700, fontSize: 14 }}>Check WOZ history</div>
-          <div style={{ fontSize: 12, color: COLORS.textMuted }}>
-            Enter an address to see the WOZ value of that one home per year
-          </div>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>{t.woz.title}</div>
+          <div style={{ fontSize: 12, color: COLORS.textMuted }}>{t.woz.intro}</div>
         </div>
         <form onSubmit={lookUp} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <input
             value={draft.postcode}
             onChange={(e) => setDraft({ ...draft, postcode: e.target.value })}
             placeholder="1062 KT"
-            aria-label="Postcode"
+            aria-label={t.woz.postcode}
             style={{ ...inputStyle, width: 90 }}
           />
           <input
             value={draft.number}
             onChange={(e) => setDraft({ ...draft, number: e.target.value })}
-            placeholder="Nr"
-            aria-label="House number"
+            placeholder={t.woz.numberPlaceholder}
+            aria-label={t.woz.houseNumber}
             inputMode="numeric"
             style={{ ...inputStyle, width: 60 }}
           />
           <input
             value={draft.addition}
             onChange={(e) => setDraft({ ...draft, addition: e.target.value })}
-            placeholder="Add."
-            aria-label="Addition"
+            placeholder={t.woz.additionPlaceholder}
+            aria-label={t.woz.addition}
             style={{ ...inputStyle, width: 60 }}
           />
           <button type="submit" style={{ ...smallButtonStyle, padding: '8px 14px', fontSize: 13 }}>
-            Look up
+            {t.woz.lookUp}
           </button>
         </form>
       </div>
 
       {loading && (
-        <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 12 }}>
-          Loading address data…
-        </div>
+        <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 12 }}>{t.woz.loading}</div>
       )}
       {error && !loading && (
         <div style={{ fontSize: 12, marginTop: 12 }}>
-          <span style={{ color: COLORS.negative }}>{error}.</span>
+          <span style={{ color: COLORS.negative }}>{t.woz[error]}.</span>
           {options.length > 0 && (
             <div
               style={{
@@ -202,7 +211,7 @@ export const ApartmentPanel: React.FC<ApartmentPanelProps> = ({ onUseGrowth, onU
                 alignItems: 'center',
               }}
             >
-              <span style={{ color: COLORS.textSecondary }}>Did you mean:</span>
+              <span style={{ color: COLORS.textSecondary }}>{t.woz.didYouMean}</span>
               {options.map((option) => (
                 <button key={option} onClick={() => pickOption(option)} style={smallButtonStyle}>
                   {option}
@@ -226,13 +235,16 @@ export const ApartmentPanel: React.FC<ApartmentPanelProps> = ({ onUseGrowth, onU
               gap: 10,
             }}
           >
-            <Fact label="Living area" value={data.area_m2 ? `${data.area_m2} m²` : '—'} />
-            <Fact label="Built" value={data.build_year ? String(data.build_year) : '—'} />
+            <Fact label={t.woz.livingArea} value={data.area_m2 ? `${data.area_m2} m²` : '—'} />
+            <Fact label={t.woz.built} value={data.build_year ? String(data.build_year) : '—'} />
             <Fact
-              label={data.latest_woz ? `WOZ value ${data.latest_woz.year}` : 'WOZ value'}
+              label={data.latest_woz ? t.woz.wozValueYear(data.latest_woz.year) : t.woz.wozValue}
               value={data.latest_woz ? formatEur(data.latest_woz.woz) : '—'}
             />
-            <Fact label="WOZ per m²" value={data.woz_per_m2 ? formatEur(data.woz_per_m2) : '—'} />
+            <Fact
+              label={t.woz.wozPerM2}
+              value={data.woz_per_m2 ? formatEur(data.woz_per_m2) : '—'}
+            />
           </div>
 
           <div
@@ -245,23 +257,21 @@ export const ApartmentPanel: React.FC<ApartmentPanelProps> = ({ onUseGrowth, onU
           >
             <div>
               <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>
-                WOZ value of this home per year
+                {t.woz.perYearTitle}
               </div>
               {data.woz_history.length > 0 ? (
                 <WozHistoryChart
                   history={data.woz_history.map((item) => ({ year: item.year, avg_woz: item.woz }))}
                 />
               ) : (
-                <div style={{ fontSize: 12, color: COLORS.textMuted }}>
-                  The WOZ desk has no values for this address.
-                </div>
+                <div style={{ fontSize: 12, color: COLORS.textMuted }}>{t.woz.noValues}</div>
               )}
-              {data.latest_woz && (
+              {data.latest_woz && onUseWoz && (
                 <button
                   onClick={() => onUseWoz(data.latest_woz!.woz)}
                   style={{ ...smallButtonStyle, marginTop: 8 }}
                 >
-                  Use {formatEur(data.latest_woz.woz)} as WOZ value
+                  {t.woz.useAsWoz(formatEur(data.latest_woz.woz))}
                 </button>
               )}
             </div>
@@ -269,11 +279,11 @@ export const ApartmentPanel: React.FC<ApartmentPanelProps> = ({ onUseGrowth, onU
             {growth && (
               <div style={{ fontSize: 12, lineHeight: 1.9 }}>
                 <div style={{ fontWeight: 700, marginBottom: 2 }}>
-                  Growth of this home, {growth.from_year}–{growth.to_year}
+                  {t.woz.growthTitle(growth.from_year, growth.to_year)}
                 </div>
                 {[
-                  { label: 'per year', pct: growth.avg_yearly_pct },
-                  { label: `last year (${growth.to_year})`, pct: growth.last_year_pct },
+                  { label: t.woz.perYear, pct: growth.avg_yearly_pct },
+                  { label: t.woz.lastYear(growth.to_year), pct: growth.last_year_pct },
                 ].map((option) => (
                   <div
                     key={option.label}
@@ -285,12 +295,12 @@ export const ApartmentPanel: React.FC<ApartmentPanelProps> = ({ onUseGrowth, onU
                         {formatPct(option.pct)}
                       </b>
                     </span>
-                    {option.pct !== null && (
+                    {option.pct !== null && onUseGrowth && (
                       <button
                         onClick={() => onUseGrowth(option.pct as number)}
                         style={smallButtonStyle}
                       >
-                        Use
+                        {t.woz.use}
                       </button>
                     )}
                   </div>
@@ -299,11 +309,7 @@ export const ApartmentPanel: React.FC<ApartmentPanelProps> = ({ onUseGrowth, onU
             )}
           </div>
 
-          <div style={{ fontSize: 11, color: COLORS.textMuted, marginTop: 12 }}>
-            Each WOZ value is the value on 1 January of the year shown; it appears on the tax letter
-            of the next year. WOZ is a tax valuation, not a sale price. Sources: BAG via PDOK (open
-            data) and WOZ-waardeloket (Kadaster).
-          </div>
+          <div style={{ fontSize: 11, color: COLORS.textMuted, marginTop: 12 }}>{t.woz.note}</div>
         </>
       )}
     </div>

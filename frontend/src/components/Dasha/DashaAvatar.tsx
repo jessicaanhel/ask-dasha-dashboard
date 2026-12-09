@@ -86,8 +86,22 @@ const Head: React.FC<{ talking: boolean }> = ({ talking }) => (
     />
 
     {/* Round glasses */}
-    <circle cx="50" cy="58" r="8.5" fill="rgba(255,255,255,0.18)" stroke={GLASSES} strokeWidth="2.4" />
-    <circle cx="70" cy="58" r="8.5" fill="rgba(255,255,255,0.18)" stroke={GLASSES} strokeWidth="2.4" />
+    <circle
+      cx="50"
+      cy="58"
+      r="8.5"
+      fill="rgba(255,255,255,0.18)"
+      stroke={GLASSES}
+      strokeWidth="2.4"
+    />
+    <circle
+      cx="70"
+      cy="58"
+      r="8.5"
+      fill="rgba(255,255,255,0.18)"
+      stroke={GLASSES}
+      strokeWidth="2.4"
+    />
     <path d="M58.5 57.5q1.5-2 3 0" stroke={GLASSES} strokeWidth="2.2" fill="none" />
     <path d="M41.5 56.5l-5-2M78.5 56.5l5-2" stroke={GLASSES} strokeWidth="2" />
     <path
@@ -191,11 +205,25 @@ const FullBody: React.FC<{ size: number; talking: boolean }> = ({ size, talking 
       <circle cx="60" cy="60" r="0.9" fill={BLOUSE_SHADE} />
       <circle cx="60" cy="68" r="0.9" fill={BLOUSE_SHADE} />
       <circle cx="60" cy="76" r="0.9" fill={BLOUSE_SHADE} />
-      <path d="M49 68q2 7 1 15M71 68q-2 7-1 15" stroke={BLOUSE_SHADE} strokeWidth="0.9" fill="none" />
+      <path
+        d="M49 68q2 7 1 15M71 68q-2 7-1 15"
+        stroke={BLOUSE_SHADE}
+        strokeWidth="0.9"
+        fill="none"
+      />
 
       {/* Thin belt with a small gold buckle marks the waist */}
       <rect x="47.5" y="83" width="25" height="3" rx="1" fill={BELT} />
-      <rect x="58" y="82.6" width="4" height="3.8" rx="0.8" fill="none" stroke="#d9b35c" strokeWidth="0.9" />
+      <rect
+        x="58"
+        y="82.6"
+        width="4"
+        height="3.8"
+        rx="0.8"
+        fill="none"
+        stroke="#d9b35c"
+        strokeWidth="0.9"
+      />
 
       <g transform={HEAD_TRANSFORM}>
         <Head talking={talking} />
@@ -210,4 +238,8 @@ export const DashaAvatar: React.FC<DashaAvatarProps> = ({
   talking = false,
   fullBody = false,
 }) =>
-  fullBody ? <FullBody size={size} talking={talking} /> : <Portrait size={size} talking={talking} />;
+  fullBody ? (
+    <FullBody size={size} talking={talking} />
+  ) : (
+    <Portrait size={size} talking={talking} />
+  );

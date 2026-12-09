@@ -8,7 +8,7 @@ import { SliderField } from '../components/Mortgage/SliderField';
 import { MilestonesTable, MortgageMilestone } from '../components/Mortgage/MilestonesTable';
 import { BankRatesPanel } from '../components/Mortgage/BankRatesPanel';
 import { ApartmentPanel } from '../components/Mortgage/ApartmentPanel';
-import { AreaPanel } from '../components/Mortgage/AreaPanel';
+import { AnnuityVsLinear, AnnuityVsLinearComparison } from '../components/Mortgage/AnnuityVsLinear';
 import {
   MortgageYear,
   YearlyPaymentsChart,
@@ -19,6 +19,8 @@ import {
 } from '../components/Mortgage/YearlyPaymentsChart';
 import { COLORS } from '../theme/tokens';
 import { useDashaPageData } from '../context/DashaContext';
+import { useLanguage } from '../i18n/LanguageContext';
+import { Texts } from '../i18n/en';
 
 type LoanType = 'annuity' | 'linear';
 
@@ -38,6 +40,7 @@ interface MortgageResponse {
   };
   yearly: MortgageYear[];
   milestones: MortgageMilestone[];
+  annuity_vs_linear: AnnuityVsLinearComparison;
 }
 
 // Values are strings so inputs can be cleared while typing; percentages are entered as e.g. 4.1
@@ -53,6 +56,8 @@ interface Inputs {
   priceGrowthPercent: string;
   buyingCostsPercent: string;
   sellingCostsPercent: string;
+  // Interest on the money put aside in the annuity vs linear comparison
+  savingsPercent: string;
 }
 
 const DEFAULT_INPUTS: Inputs = {
@@ -66,50 +71,54 @@ const DEFAULT_INPUTS: Inputs = {
   priceGrowthPercent: '3',
   buyingCostsPercent: '4',
   sellingCostsPercent: '1.5',
+  savingsPercent: '0',
 };
 
-const LOAN_TYPES: { id: LoanType; label: string; hint: string }[] = [
-  { id: 'annuity', label: 'Annuity', hint: 'Same payment every month' },
-  { id: 'linear', label: 'Linear', hint: 'Same principal every month, payment goes down' },
-];
+const LOAN_TYPES: LoanType[] = ['annuity', 'linear'];
+
+// Every slider's label is in the texts under mortgage.fields, by the same key
+type FieldKey = keyof Texts['mortgage']['fields'];
 
 interface FieldConfig {
-  key: keyof Inputs;
-  label: string;
+  key: FieldKey;
   min: number;
   max: number;
   step: number;
-  suffix?: string;
+  // 'years' and 'perMonth' are words, so they're translated; € and % are not
+  suffix?: '€' | '%' | 'years' | 'perMonth';
 }
 
+const suffixText = (suffix: FieldConfig['suffix'], t: Texts) => {
+  if (suffix === 'years') return t.mortgage.suffixYears;
+  if (suffix === 'perMonth') return t.mortgage.suffixPerMonth;
+  return suffix;
+};
+
 const FIELDS: FieldConfig[] = [
-  { key: 'loanAmount', label: 'Loan amount', min: 50000, max: 1500000, step: 5000, suffix: '€' },
+  { key: 'loanAmount', min: 50000, max: 1500000, step: 5000, suffix: '€' },
   {
     key: 'interestPercent',
-    label: 'Annual interest rate',
     min: 0,
     max: 10,
     step: 0.05,
     suffix: '%',
   },
   // Dutch mortgage interest is only deductible for 30 years, so that's the max term
-  { key: 'years', label: 'Loan term', min: 5, max: 30, step: 1, suffix: 'yrs' },
+  { key: 'years', min: 5, max: 30, step: 1, suffix: 'years' },
   {
     key: 'extraPayment',
-    label: 'Extra repayment per month (aflossen)',
     min: 0,
     max: 3000,
     step: 25,
-    suffix: '€/mo',
+    suffix: 'perMonth',
   },
-  { key: 'wozValue', label: 'WOZ value', min: 0, max: 1500000, step: 5000, suffix: '€' },
-  { key: 'taxPercent', label: 'Tax deduction rate', min: 0, max: 49.5, step: 0.01, suffix: '%' },
+  { key: 'wozValue', min: 0, max: 1500000, step: 5000, suffix: '€' },
+  { key: 'taxPercent', min: 0, max: 49.5, step: 0.01, suffix: '%' },
 ];
 
 const SALE_FIELDS: FieldConfig[] = [
   {
     key: 'purchasePrice',
-    label: 'Purchase price',
     min: 50000,
     max: 1500000,
     step: 5000,
@@ -118,7 +127,6 @@ const SALE_FIELDS: FieldConfig[] = [
   // Dutch house prices: roughly 3-5% a year long term, but they can also drop
   {
     key: 'priceGrowthPercent',
-    label: 'House price growth / year',
     min: -5,
     max: 10,
     step: 0.1,
@@ -127,7 +135,6 @@ const SALE_FIELDS: FieldConfig[] = [
   // Transfer tax 2% (0% for starters under 35) + notary, valuation, advice
   {
     key: 'buyingCostsPercent',
-    label: 'Buying costs (kosten koper)',
     min: 0,
     max: 10,
     step: 0.1,
@@ -135,7 +142,6 @@ const SALE_FIELDS: FieldConfig[] = [
   },
   {
     key: 'sellingCostsPercent',
-    label: 'Selling costs (agent, notary)',
     min: 0,
     max: 5,
     step: 0.1,
@@ -160,16 +166,17 @@ const buildEndpoint = (inputs: Inputs, loanType: LoanType) => {
     price_growth: String(Number(inputs.priceGrowthPercent) / 100),
     buying_costs: String(Number(inputs.buyingCostsPercent) / 100),
     selling_costs: String(Number(inputs.sellingCostsPercent) / 100),
+    savings_rate: String(Number(inputs.savingsPercent) / 100),
   });
   return `/api/mortgage?${params.toString()}`;
 };
 
-const formatDuration = (months: number) => {
+const formatDuration = (months: number, t: Texts) => {
   const years = Math.floor(months / 12);
   const rest = months % 12;
-  if (rest === 0) return `${years} yr`;
-  if (years === 0) return `${rest} mo`;
-  return `${years} yr ${rest} mo`;
+  if (rest === 0) return t.duration.years(years);
+  if (years === 0) return t.duration.months(rest);
+  return `${t.duration.years(years)} ${t.duration.months(rest)}`;
 };
 
 const sectionTitleStyle: React.CSSProperties = {
@@ -201,14 +208,15 @@ const LegendItem: React.FC<{ color: string; label: string }> = ({ color, label }
   </span>
 );
 
-const LoanTypeToggle: React.FC<{ value: LoanType; onChange: (value: LoanType) => void }> = ({
-  value,
-  onChange,
-}) => (
+const LoanTypeToggle: React.FC<{
+  value: LoanType;
+  onChange: (value: LoanType) => void;
+  t: Texts;
+}> = ({ value, onChange, t }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
     <div
       role="radiogroup"
-      aria-label="Loan type"
+      aria-label={t.mortgage.loanTypeLabel}
       style={{
         display: 'flex',
         background: COLORS.background,
@@ -218,13 +226,13 @@ const LoanTypeToggle: React.FC<{ value: LoanType; onChange: (value: LoanType) =>
       }}
     >
       {LOAN_TYPES.map((type) => {
-        const active = type.id === value;
+        const active = type === value;
         return (
           <button
-            key={type.id}
+            key={type}
             role="radio"
             aria-checked={active}
-            onClick={() => onChange(type.id)}
+            onClick={() => onChange(type)}
             style={{
               padding: '7px 16px',
               borderRadius: 9,
@@ -237,22 +245,34 @@ const LoanTypeToggle: React.FC<{ value: LoanType; onChange: (value: LoanType) =>
               color: active ? COLORS.background : COLORS.textSecondary,
             }}
           >
-            {type.label}
+            {t.mortgage.loanTypes[type].label}
           </button>
         );
       })}
     </div>
     <span style={{ fontSize: 12, color: COLORS.textMuted }}>
-      {LOAN_TYPES.find((type) => type.id === value)?.hint}
+      {t.mortgage.loanTypes[value].hint}
     </span>
   </div>
 );
 
-export const Mortgage: React.FC = () => {
-  const [inputs, setInputs] = useState<Inputs>(DEFAULT_INPUTS);
+interface MortgageProps {
+  // Question pages open the calculator on what they're about, e.g. €300 extra repayment
+  initialInputs?: Partial<Inputs>;
+  initialPlanToSell?: boolean;
+  initialShowTable?: boolean;
+}
+
+export const Mortgage: React.FC<MortgageProps> = ({
+  initialInputs,
+  initialPlanToSell = false,
+  initialShowTable = false,
+}) => {
+  const { language, t } = useLanguage();
+  const [inputs, setInputs] = useState<Inputs>({ ...DEFAULT_INPUTS, ...initialInputs });
   const [loanType, setLoanType] = useState<LoanType>('annuity');
-  const [showTable, setShowTable] = useState(false);
-  const [planToSell, setPlanToSell] = useState(false);
+  const [showTable, setShowTable] = useState(initialShowTable);
+  const [planToSell, setPlanToSell] = useState(initialPlanToSell);
   const [chartPerMonth, setChartPerMonth] = useState(false);
 
   const updateInput = (key: keyof Inputs, value: string) =>
@@ -277,13 +297,23 @@ export const Mortgage: React.FC = () => {
   const dashaData = useMemo(
     () => ({
       page: 'Mortgage calculator (amounts in EUR)',
+      page_language: language,
       loan_type: loanType,
       inputs: debouncedInputs,
       plan_to_sell: planToSell,
       summary,
       after_each_5_years: data?.milestones ?? [],
+      annuity_vs_linear_with_saving: data?.annuity_vs_linear,
     }),
-    [loanType, debouncedInputs, planToSell, summary, data?.milestones],
+    [
+      loanType,
+      debouncedInputs,
+      planToSell,
+      summary,
+      data?.milestones,
+      data?.annuity_vs_linear,
+      language,
+    ],
   );
   useDashaPageData(dashaData);
 
@@ -305,7 +335,7 @@ export const Mortgage: React.FC = () => {
         >
           <div>
             <div style={{ fontSize: 12, color: COLORS.textLabel, marginBottom: 4 }}>
-              {loanType === 'linear' ? 'First monthly payment' : 'Monthly payment'}
+              {loanType === 'linear' ? t.mortgage.firstMonthlyPayment : t.mortgage.monthlyPayment}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span style={{ fontSize: 30, fontFamily: "'Manrope', sans-serif", fontWeight: 700 }}>
@@ -313,48 +343,51 @@ export const Mortgage: React.FC = () => {
               </span>
               {extraPayment > 0 && (
                 <Pill background="rgba(52,209,161,0.16)" color={COLORS.positive}>
-                  +{formatEur(extraPayment)} extra
+                  {t.mortgage.extraPill(formatEur(extraPayment))}
                 </Pill>
               )}
             </div>
             {summary && (
               <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 4, lineHeight: 1.6 }}>
-                Net after tax refund{' '}
+                {t.mortgage.netAfterRefundBefore}{' '}
                 <span style={{ color: COLORS.positive, fontWeight: 600 }}>
                   {formatEur(summary.first_net_payment)}
                 </span>{' '}
-                in month 1
+                {t.mortgage.netAfterRefundAfter}
                 {loanType === 'linear' && (
-                  <div>Goes down to {formatEur(summary.last_payment)} in the last month</div>
+                  <div>{t.mortgage.goesDownTo(formatEur(summary.last_payment))}</div>
                 )}
               </div>
             )}
+            <div style={{ fontSize: 11, color: COLORS.textMuted, marginTop: 4, fontWeight: 600 }}>
+              {t.mortgage.adviceNote}
+            </div>
           </div>
 
           {summary && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32 }}>
               <Stat
-                label="Total interest"
+                label={t.mortgage.totalInterest}
                 value={formatEur(summary.total_interest)}
                 color={INTEREST_COLOR}
                 hint={
                   summary.interest_saved > 0
-                    ? `saves ${formatEur(summary.interest_saved)}`
+                    ? t.mortgage.saves(formatEur(summary.interest_saved))
                     : undefined
                 }
               />
               <Stat
-                label="Tax refund"
+                label={t.mortgage.taxRefund}
                 value={`−${formatEur(summary.total_tax_refund)}`}
                 color={TAX_REFUND_COLOR}
               />
-              <Stat label="Total payments" value={formatEur(summary.total_paid)} />
+              <Stat label={t.mortgage.totalPayments} value={formatEur(summary.total_paid)} />
               <Stat
-                label="Payoff time"
-                value={formatDuration(summary.payoff_months)}
+                label={t.mortgage.payoffTime}
+                value={formatDuration(summary.payoff_months, t)}
                 hint={
                   summary.months_saved > 0
-                    ? `${formatDuration(summary.months_saved)} sooner`
+                    ? t.mortgage.sooner(formatDuration(summary.months_saved, t))
                     : undefined
                 }
               />
@@ -375,11 +408,11 @@ export const Mortgage: React.FC = () => {
             }}
           >
             <span style={{ fontSize: 13, fontWeight: 600 }}>
-              {chartPerMonth ? 'Paid per month (average per year)' : 'Paid per year'}
+              {chartPerMonth ? t.mortgage.paidPerMonth : t.mortgage.paidPerYear}
             </span>
             <div
               role="radiogroup"
-              aria-label="Chart amounts"
+              aria-label={t.mortgage.chartAmounts}
               style={{
                 display: 'flex',
                 background: COLORS.background,
@@ -388,8 +421,8 @@ export const Mortgage: React.FC = () => {
               }}
             >
               {[
-                { perMonth: false, label: 'Per year' },
-                { perMonth: true, label: 'Per month' },
+                { perMonth: false, label: t.mortgage.perYear },
+                { perMonth: true, label: t.mortgage.perMonth },
               ].map((option) => {
                 const active = option.perMonth === chartPerMonth;
                 return (
@@ -417,14 +450,14 @@ export const Mortgage: React.FC = () => {
             </div>
           </div>
           <div style={{ fontSize: 13, color: COLORS.textSecondary, marginBottom: 12 }}>
-            <LegendItem color={PRINCIPAL_COLOR} label="Principal (loan)" />
-            <LegendItem color={INTEREST_COLOR} label="Interest you pay (net)" />
-            <LegendItem color={TAX_REFUND_COLOR} label="Interest returned as tax refund" />
+            <LegendItem color={PRINCIPAL_COLOR} label={t.mortgage.legendPrincipal} />
+            <LegendItem color={INTEREST_COLOR} label={t.mortgage.legendInterest} />
+            <LegendItem color={TAX_REFUND_COLOR} label={t.mortgage.legendRefund} />
           </div>
           <YearlyPaymentsChart yearly={yearly} perMonth={chartPerMonth} />
           {(error || !allValid) && (
             <div style={{ fontSize: 12, color: COLORS.negative, marginTop: 8 }}>
-              Some values are out of range — showing the last valid result.
+              {t.mortgage.outOfRange}
             </div>
           )}
         </div>
@@ -432,7 +465,7 @@ export const Mortgage: React.FC = () => {
         {/* Controls */}
         <div style={{ padding: '22px 24px' }}>
           <div style={{ marginBottom: 22 }}>
-            <LoanTypeToggle value={loanType} onChange={setLoanType} />
+            <LoanTypeToggle value={loanType} onChange={setLoanType} t={t} />
           </div>
           <div
             style={{
@@ -444,35 +477,24 @@ export const Mortgage: React.FC = () => {
             {FIELDS.map((field) => (
               <SliderField
                 key={field.key}
-                label={field.label}
+                label={t.mortgage.fields[field.key]}
                 value={inputs[field.key]}
                 onChange={(value) => updateInput(field.key, value)}
                 min={field.min}
                 max={field.max}
                 step={field.step}
-                suffix={field.suffix}
+                suffix={suffixText(field.suffix, t)}
               />
             ))}
           </div>
         </div>
       </Card>
 
-      <Card style={{ marginTop: 20 }}>
-        <AreaPanel
-          onUseGrowth={(percent) => updateInput('priceGrowthPercent', String(percent))}
-          onUseWoz={(value) => updateInput('wozValue', String(Math.round(value)))}
-        />
-        <ApartmentPanel
-          onUseGrowth={(percent) => updateInput('priceGrowthPercent', String(percent))}
-          onUseWoz={(value) => updateInput('wozValue', String(Math.round(value)))}
-        />
-      </Card>
-
       {milestones.length > 0 && (
         <Card style={{ marginTop: 20 }}>
-          <div style={sectionTitleStyle}>Loan vs interest over time</div>
+          <div style={sectionTitleStyle}>{t.mortgage.loanVsInterestTitle}</div>
           <div style={{ fontSize: 12, color: COLORS.textMuted, marginBottom: 12 }}>
-            How much of what you paid went to the loan itself, and how much to the bank as interest.
+            {t.mortgage.loanVsInterestIntro}
           </div>
           <label
             style={{
@@ -491,7 +513,7 @@ export const Mortgage: React.FC = () => {
               onChange={(e) => setPlanToSell(e.target.checked)}
               style={{ accentColor: COLORS.accent }}
             />
-            Open selling calculator
+            {t.mortgage.openSellingCalculator}
           </label>
           {planToSell && (
             <div
@@ -505,25 +527,43 @@ export const Mortgage: React.FC = () => {
               {SALE_FIELDS.map((field) => (
                 <SliderField
                   key={field.key}
-                  label={field.label}
+                  label={t.mortgage.fields[field.key]}
                   value={inputs[field.key]}
                   onChange={(value) => updateInput(field.key, value)}
                   min={field.min}
                   max={field.max}
                   step={field.step}
-                  suffix={field.suffix}
+                  suffix={suffixText(field.suffix, t)}
                 />
               ))}
             </div>
           )}
+          {planToSell && (
+            <ApartmentPanel
+              onUseGrowth={(percent) => updateInput('priceGrowthPercent', String(percent))}
+              onUseWoz={(value) => updateInput('wozValue', String(Math.round(value)))}
+            />
+          )}
           <MilestonesTable milestones={milestones} showSale={planToSell} />
           {planToSell && (
             <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 10 }}>
-              Profit = cash from the sale − own money at purchase (price + buying costs − loan) −
-              all net monthly payments. Rent you would otherwise pay is not included, so a small
-              loss can still beat renting.
+              {t.mortgage.profitNote}
             </div>
           )}
+        </Card>
+      )}
+
+      {data?.annuity_vs_linear && (
+        <Card style={{ marginTop: 20 }}>
+          <div style={sectionTitleStyle}>{t.mortgage.comparisonTitle}</div>
+          <div style={{ fontSize: 12, color: COLORS.textMuted, marginBottom: 14 }}>
+            {t.mortgage.comparisonIntro}
+          </div>
+          <AnnuityVsLinear
+            comparison={data.annuity_vs_linear}
+            savingsPercent={inputs.savingsPercent}
+            onSavingsPercentChange={(value) => updateInput('savingsPercent', value)}
+          />
         </Card>
       )}
 
@@ -537,8 +577,7 @@ export const Mortgage: React.FC = () => {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', margin: '14px 4px' }}>
         <div style={{ fontSize: 12, color: COLORS.textMuted, maxWidth: 620 }}>
-          All amounts in euro. Estimate only: the tax refund (hypotheekrenteaftrek minus
-          eigenwoningforfait) is settled yearly, so monthly net amounts are approximate.
+          {t.mortgage.footerNote}
         </div>
         <button
           onClick={() => setShowTable((value) => !value)}
@@ -551,7 +590,7 @@ export const Mortgage: React.FC = () => {
             whiteSpace: 'nowrap',
           }}
         >
-          {showTable ? 'Hide' : 'Show'} yearly schedule
+          {showTable ? t.mortgage.hideSchedule : t.mortgage.showSchedule}
         </button>
       </div>
 
@@ -561,13 +600,13 @@ export const Mortgage: React.FC = () => {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr>
-                  <th style={thStyle}>Year</th>
-                  <th style={thStyle}>Principal</th>
-                  <th style={thStyle}>Interest</th>
-                  <th style={thStyle}>Tax refund</th>
-                  <th style={thStyle}>Net paid</th>
-                  <th style={thStyle}>Net / month</th>
-                  <th style={thStyle}>Remaining</th>
+                  <th style={thStyle}>{t.mortgage.schedule.year}</th>
+                  <th style={thStyle}>{t.mortgage.schedule.principal}</th>
+                  <th style={thStyle}>{t.mortgage.schedule.interest}</th>
+                  <th style={thStyle}>{t.mortgage.schedule.taxRefund}</th>
+                  <th style={thStyle}>{t.mortgage.schedule.netPaid}</th>
+                  <th style={thStyle}>{t.mortgage.schedule.netPerMonth}</th>
+                  <th style={thStyle}>{t.mortgage.schedule.remaining}</th>
                 </tr>
               </thead>
               <tbody>

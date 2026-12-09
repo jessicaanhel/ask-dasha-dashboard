@@ -1,21 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { useDasha } from '../../context/DashaContext';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { DashaAvatar } from './DashaAvatar';
+import { PageId } from '../../site/pages';
+import { useLanguage } from '../../i18n/LanguageContext';
 
-// Starter questions that fit the page the user is on
-const SUGGESTIONS: Record<string, string[]> = {
-  '/mortgage': [
-    'Annuity or linear: which is cheaper for me?',
-    'Explain my net monthly payment',
-    'Is paying €300 extra per month worth it?',
-    'When would selling make a profit?',
-  ],
-  '/fiat': ['Which bank has the best EUR rate today?', 'What does the 24h change mean?'],
-  '/crypto': ['Summarise the market today', 'What is the smart flow score?'],
-};
-const DEFAULT_SUGGESTIONS = ['What can you help me with?', 'Explain this page'];
+// Pages with the mortgage calculator on them get mortgage questions as starters
+const CALCULATOR_PAGES: PageId[] = [
+  'home',
+  'annuityVsLinear',
+  'netMonthly',
+  'extraOrSave',
+  'saleProfit',
+];
 
 interface DashaChatProps {
   // Compact: inside the floating widget. Otherwise: full Dasha page.
@@ -26,8 +23,12 @@ export const DashaChat: React.FC<DashaChatProps> = ({ compact = false }) => {
   const { messages, streaming, error, send, clear } = useDasha();
   const [draft, setDraft] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
-  const { pathname } = useLocation();
-  const suggestions = SUGGESTIONS[pathname] ?? DEFAULT_SUGGESTIONS;
+  const { pageId, t } = useLanguage();
+  // Starter questions that fit the page the user is on
+  const suggestions =
+    pageId && CALCULATOR_PAGES.includes(pageId)
+      ? t.dasha.suggestions.mortgage
+      : t.dasha.suggestions.other;
 
   // Keep the newest text in view while the answer streams in
   useEffect(() => {
@@ -56,9 +57,7 @@ export const DashaChat: React.FC<DashaChatProps> = ({ compact = false }) => {
         {messages.length === 0 && (
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
             <DashaAvatar size={34} />
-            <div style={bubbleStyle('assistant')}>
-              Hi, I'm Dasha! I can see the numbers on the page you're on, so ask me about them.
-            </div>
+            <div style={bubbleStyle('assistant')}>{t.dasha.greeting}</div>
           </div>
         )}
 
@@ -104,8 +103,8 @@ export const DashaChat: React.FC<DashaChatProps> = ({ compact = false }) => {
         <textarea
           value={draft}
           rows={1}
-          placeholder="Ask Dasha…"
-          aria-label="Message to Dasha"
+          placeholder={t.dasha.placeholder}
+          aria-label={t.dasha.messageLabel}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             // Enter sends, Shift+Enter makes a new line
@@ -143,18 +142,27 @@ export const DashaChat: React.FC<DashaChatProps> = ({ compact = false }) => {
             fontFamily: 'inherit',
           }}
         >
-          Send
+          {t.dasha.send}
         </button>
         {messages.length > 0 && (
           <button
             onClick={clear}
             disabled={streaming}
-            title="Start a new conversation"
+            title={t.dasha.newChatHint}
             style={{ ...chipStyle, padding: '10px 12px', borderRadius: RADIUS.input }}
           >
-            New
+            {t.dasha.newChat}
           </button>
         )}
+      </div>
+      <div
+        style={{
+          fontSize: 11,
+          color: COLORS.textMuted,
+          padding: compact ? '0 12px 10px' : '8px 0 0',
+        }}
+      >
+        {t.dasha.privacyNote}
       </div>
     </div>
   );

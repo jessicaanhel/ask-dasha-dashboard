@@ -1,36 +1,39 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
 import { useDasha } from '../../context/DashaContext';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { DashaAvatar } from './DashaAvatar';
 import { DashaChat } from './DashaChat';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 // Height of the standing Dasha in the corner, in px
-const FIGURE_HEIGHT = 230;
+const FIGURE_HEIGHT = 300;
+// Her width follows from the drawing's 120×260 proportions
+const FIGURE_WIDTH = Math.round(FIGURE_HEIGHT * (120 / 260));
 
 // Floating Dasha in the corner of every page; opens a small chat panel
 export const DashaWidget: React.FC = () => {
   const { widgetOpen, setWidgetOpen, streaming } = useDasha();
-  const { pathname } = useLocation();
+  const { pageId, t } = useLanguage();
 
   // The Dasha page already shows the full chat
-  if (pathname === '/dasha') return null;
+  if (pageId === 'dasha') return null;
 
   return (
     <div style={{ position: 'fixed', right: 20, bottom: 20, zIndex: 1000 }}>
       {widgetOpen && (
         <div
           role="dialog"
-          aria-label="Chat with Dasha"
+          aria-label={t.dasha.chatLabel}
           style={{
             position: 'absolute',
-            right: 0,
-            // Opens above the standing Dasha (FIGURE_HEIGHT) with a small gap
-            bottom: FIGURE_HEIGHT + 12,
-            width: 380,
-            maxWidth: 'calc(100vw - 32px)',
-            height: 520,
-            maxHeight: 'calc(100vh - 120px)',
+            // Opens to the left of the standing Dasha; above her it wouldn't fit on most screens
+            right: FIGURE_WIDTH + 10,
+            bottom: 0,
+            width: 340,
+            maxWidth: `calc(100vw - ${FIGURE_WIDTH + 50}px)`,
+            height: 460,
+            // 40px = the widget's 20px offset from the bottom plus some room at the top
+            maxHeight: 'calc(100vh - 40px)',
             display: 'flex',
             flexDirection: 'column',
             background: COLORS.surface,
@@ -53,12 +56,12 @@ export const DashaWidget: React.FC = () => {
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 700, fontSize: 14 }}>Dasha</div>
               <div style={{ fontSize: 11, color: COLORS.textMuted }}>
-                {streaming ? 'typing…' : 'Your dashboard assistant'}
+                {streaming ? t.dasha.typing : t.dasha.subtitle}
               </div>
             </div>
             <button
               onClick={() => setWidgetOpen(false)}
-              aria-label="Close chat"
+              aria-label={t.dasha.closeChat}
               style={{
                 background: 'transparent',
                 border: 'none',
@@ -79,8 +82,8 @@ export const DashaWidget: React.FC = () => {
 
       <button
         onClick={() => setWidgetOpen(!widgetOpen)}
-        aria-label={widgetOpen ? 'Close Dasha' : 'Ask Dasha'}
-        title="Ask Dasha"
+        aria-label={widgetOpen ? t.dasha.close : t.dasha.open}
+        title={t.dasha.open}
         style={{
           padding: 0,
           border: 'none',

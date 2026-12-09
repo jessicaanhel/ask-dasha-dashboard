@@ -4,6 +4,8 @@ import { Card } from '../UI/Card';
 import { thStyle, tdStyle } from '../UI/table';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { formatEur } from './YearlyPaymentsChart';
+import { useTexts } from '../../i18n/LanguageContext';
+import { Texts } from '../../i18n/en';
 
 type LoanType = 'annuity' | 'linear';
 
@@ -31,7 +33,8 @@ const FIXED_PERIODS = [0, 1, 5, 10, 15, 20, 30];
 // Loan-to-value tiers (loan as % of the home's value); 0 = with NHG guarantee
 const LTV_TIERS = [50, 60, 70, 80, 90, 100, 106];
 
-const periodLabel = (period: number) => (period === 0 ? 'Variable' : `${period} yr`);
+const periodLabel = (period: number, t: Texts) =>
+  period === 0 ? t.banks.variable : t.banks.period(period);
 
 // Smallest tier that still covers the loan, e.g. 93% -> 100%
 const autoRateBasis = (loanAmount: number, wozValue: number) => {
@@ -77,7 +80,8 @@ const PeriodRatesChart: React.FC<{
   bank: BankProduct;
   bestByPeriod: Map<number, number>;
   activePeriod: number;
-}> = ({ bank, bestByPeriod, activePeriod }) => {
+  t: Texts;
+}> = ({ bank, bestByPeriod, activePeriod, t }) => {
   const points = bank.rates_by_period.filter(
     (item): item is { period: number; rate: number } =>
       item.rate !== null && FIXED_PERIODS.includes(item.period),
@@ -163,7 +167,7 @@ const PeriodRatesChart: React.FC<{
               fill={active ? COLORS.textPrimary : COLORS.textMuted}
               textAnchor="middle"
             >
-              {point.period === 0 ? 'Var' : `${point.period}y`}
+              {point.period === 0 ? t.banks.variableShort : t.banks.periodShort(point.period)}
             </text>
           </g>
         );
@@ -187,6 +191,7 @@ export const BankRatesPanel: React.FC<BankRatesPanelProps> = ({
   years,
   onUseRate,
 }) => {
+  const t = useTexts();
   const [fixedPeriod, setFixedPeriod] = useState(10);
   // 'auto' picks the loan-to-value tier from loan amount and WOZ value
   const [rateBasisChoice, setRateBasisChoice] = useState<'auto' | number>('auto');
@@ -239,15 +244,14 @@ export const BankRatesPanel: React.FC<BankRatesPanelProps> = ({
       >
         <div>
           <div style={{ fontFamily: "'Manrope', sans-serif", fontWeight: 600, fontSize: 15 }}>
-            Bank rates today
+            {t.banks.title}
           </div>
           <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 2 }}>
-            {loanType === 'linear' ? 'Linear' : 'Annuity'} mortgage, existing home · source De
-            Hypotheker{updatedAt && ` · updated ${updatedAt}`}
+            {t.banks.subtitle(loanType, updatedAt)}
           </div>
         </div>
         <select
-          aria-label="Rate basis"
+          aria-label={t.banks.rateBasis}
           value={rateBasisChoice}
           onChange={(e) =>
             setRateBasisChoice(e.target.value === 'auto' ? 'auto' : Number(e.target.value))
@@ -261,11 +265,11 @@ export const BankRatesPanel: React.FC<BankRatesPanelProps> = ({
             fontSize: 13,
           }}
         >
-          <option value="auto">Auto: loan ≤{autoBasis}% of value</option>
-          <option value={0}>With NHG guarantee</option>
+          <option value="auto">{t.banks.autoBasis(autoBasis)}</option>
+          <option value={0}>{t.banks.withNhg}</option>
           {LTV_TIERS.map((tier) => (
             <option key={tier} value={tier}>
-              Loan ≤{tier}% of value
+              {t.banks.tier(tier)}
             </option>
           ))}
         </select>
@@ -288,16 +292,12 @@ export const BankRatesPanel: React.FC<BankRatesPanelProps> = ({
             onClick={() => setFixedPeriod(period)}
             style={chipStyle(period === fixedPeriod)}
           >
-            {periodLabel(period)}
+            {periodLabel(period, t)}
           </button>
         ))}
       </div>
 
-      {error && (
-        <div style={{ fontSize: 13, color: COLORS.negative }}>
-          Could not load bank rates right now. Try again later.
-        </div>
-      )}
+      {error && <div style={{ fontSize: 13, color: COLORS.negative }}>{t.banks.loadFailed}</div>}
 
       {!error && (
         <div
@@ -314,9 +314,9 @@ export const BankRatesPanel: React.FC<BankRatesPanelProps> = ({
               <thead style={{ position: 'sticky', top: 0, background: COLORS.surface }}>
                 <tr>
                   <th style={thStyle}>#</th>
-                  <th style={thStyle}>Bank</th>
-                  <th style={thStyle}>Rate</th>
-                  <th style={thStyle}>Per month</th>
+                  <th style={thStyle}>{t.banks.bank}</th>
+                  <th style={thStyle}>{t.banks.rate}</th>
+                  <th style={thStyle}>{t.banks.perMonth}</th>
                 </tr>
               </thead>
               <tbody>
@@ -369,12 +369,13 @@ export const BankRatesPanel: React.FC<BankRatesPanelProps> = ({
                 {selected.provider}
               </div>
               <div style={{ fontSize: 12, color: COLORS.textMuted, marginBottom: 14 }}>
-                {selected.product} · rate per fixed-rate period
+                {selected.product} · {t.banks.perPeriod}
               </div>
               <PeriodRatesChart
                 bank={selected}
                 bestByPeriod={bestByPeriod}
                 activePeriod={fixedPeriod}
+                t={t}
               />
               <div
                 style={{
@@ -389,7 +390,7 @@ export const BankRatesPanel: React.FC<BankRatesPanelProps> = ({
                   <span style={{ color: COLORS.accent }}>■</span> {selected.provider}
                 </span>
                 <span>
-                  <span style={{ color: COLORS.positive }}>●</span> best in market
+                  <span style={{ color: COLORS.positive }}>●</span> {t.banks.bestInMarket}
                 </span>
               </div>
               <button
@@ -407,7 +408,7 @@ export const BankRatesPanel: React.FC<BankRatesPanelProps> = ({
                   fontFamily: "'Manrope', sans-serif",
                 }}
               >
-                Use {selected.rate.toFixed(2)}% in calculator
+                {t.banks.useRate(selected.rate.toFixed(2))}
               </button>
             </div>
           )}
