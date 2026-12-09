@@ -15,12 +15,15 @@ from services.mortgage import (
     DEFAULT_TAX_RATE,
     LOAN_TYPES,
     add_sale_projection,
+    break_even_savings_rate,
     build_schedule,
+    compare_annuity_with_saving,
     summarize,
     summarize_by_year,
     summarize_milestones,
 )
 from services.response import data_response
+from services.visitor_limits import VisitorLimit, visitor_id
 
 mortgage_bp = Blueprint("mortgage", __name__)
 
@@ -40,6 +43,8 @@ PARAMS = {
     "buying_costs": (0.04, 0, 0.2),
     # Estate agent and notary when selling
     "selling_costs": (0.015, 0, 0.2),
+    # Interest on money put aside in the annuity vs linear comparison; 0 = kept at home
+    "savings_rate": (0, 0, 0.1),
 }
 
 
@@ -117,9 +122,33 @@ def mortgage():
                 params["buying_costs"],
                 params["selling_costs"],
             ),
+            "annuity_vs_linear": annuity_vs_linear(params),
         },
         "live",
     )
+
+
+def annuity_vs_linear(params):
+    # Without extra payments, so only the loan type differs between the two schedules
+    schedules = {
+        loan_type: build_schedule(
+            params["loan_amount"],
+            params["interest_rate"],
+            params["years"],
+            params["woz_value"],
+            params["tax_rate"],
+            0,
+            loan_type,
+        )
+        for loan_type in LOAN_TYPES
+    }
+    comparison = compare_annuity_with_saving(
+        schedules["annuity"], schedules["linear"], params["savings_rate"]
+    )
+    comparison["break_even_savings_rate"] = break_even_savings_rate(
+        schedules["annuity"], schedules["linear"]
+    )
+    return comparison
 
 
 # Rates change once a day, so there's no point asking more often
@@ -194,8 +223,17 @@ def postcode_stats():
 APARTMENT_CACHE_SECONDS = 24 * 3600
 
 
+# The WOZ-waardeloket isn't an official public API: keep our use of it modest
+APARTMENT_LOOKUPS_PER_HOUR = VisitorLimit(max_requests=30, window_seconds=3600)
+
+
 @mortgage_bp.route("/api/mortgage/apartment")
 def apartment():
+    wait_seconds = APARTMENT_LOOKUPS_PER_HOUR.check(visitor_id())
+    if wait_seconds:
+        response = jsonify({"error": "Too many lookups, try again later.", "code": "visitor_limit"})
+        return response, 429, {"Retry-After": str(wait_seconds)}
+
     # Unlike the area lookup this needs the full postcode: "1062" alone matches many streets
     postcode = request.args.get("postcode", "").replace(" ", "").upper()
     number = request.args.get("number", "").strip()

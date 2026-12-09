@@ -179,6 +179,103 @@ def add_sale_projection(
     return milestones
 
 
+def compare_annuity_with_saving(annuity, linear, savings_rate, every_years=5):
+    """
+    Is "annuity + put the difference with linear aside every month" the same as linear?
+
+    Both schedules must be for the same loan. Each month the difference in net payment
+    (linear - annuity) goes into a savings pot: positive at the start, when linear costs
+    more, and negative later, when linear is cheaper and the pot pays the difference.
+
+    position = savings pot - extra debt the annuity still has compared to linear.
+    Above 0: annuity + saving is ahead of linear. Below 0: linear is ahead.
+    At the end both loans are paid off, so the final position is simply what's left in the pot.
+    """
+    monthly_savings_rate = savings_rate / 12
+    pot = 0
+    pot_peak = 0
+    pot_peak_month = 0
+    crossover_month = None
+    # From this month on the pot can't cover the difference and you pay from your own pocket
+    pot_empty_month = None
+    milestones = []
+
+    for month in range(1, max(len(annuity), len(linear)) + 1):
+        # A schedule that already ended pays nothing more that month
+        annuity_row = annuity[month - 1] if month <= len(annuity) else None
+        linear_row = linear[month - 1] if month <= len(linear) else None
+        annuity_net = annuity_row["net_payment"] if annuity_row else 0
+        linear_net = linear_row["net_payment"] if linear_row else 0
+        difference = linear_net - annuity_net
+
+        # Interest on what's in the pot first, then this month's deposit or withdrawal
+        pot = pot * (1 + monthly_savings_rate) + difference
+        if pot > pot_peak:
+            pot_peak, pot_peak_month = pot, month
+        if crossover_month is None and difference < 0:
+            crossover_month = month
+        if pot_empty_month is None and crossover_month is not None and pot < 0:
+            pot_empty_month = month
+
+        if month % (every_years * 12) == 0 or month == max(len(annuity), len(linear)):
+            annuity_debt = annuity_row["remaining_balance"] if annuity_row else 0
+            linear_debt = linear_row["remaining_balance"] if linear_row else 0
+            extra_debt = annuity_debt - linear_debt
+            milestones.append(
+                {
+                    "months": month,
+                    "annuity_net_payment": round(annuity_net, 2),
+                    "linear_net_payment": round(linear_net, 2),
+                    "monthly_difference": round(difference, 2),
+                    "savings_pot": round(pot, 2),
+                    "extra_debt": round(extra_debt, 2),
+                    "position": round(pot - extra_debt, 2),
+                }
+            )
+
+    annuity_total = summarize(annuity)
+    linear_total = summarize(linear)
+    return {
+        "savings_rate": savings_rate,
+        "first_month_difference": round(linear[0]["net_payment"] - annuity[0]["net_payment"], 2),
+        # The month linear becomes cheaper than annuity, so the pot starts paying out
+        "crossover_month": crossover_month,
+        "pot_peak": round(pot_peak, 2),
+        "pot_peak_month": pot_peak_month,
+        "pot_empty_month": pot_empty_month,
+        "extra_net_interest_annuity": round(
+            annuity_total["total_net_paid"] - linear_total["total_net_paid"], 2
+        ),
+        "final_position": milestones[-1]["position"],
+        "milestones": milestones,
+    }
+
+
+def break_even_savings_rate(annuity, linear, highest_rate=0.2):
+    """
+    The savings interest at which annuity + saving ends exactly level with linear.
+    Roughly the loan's interest rate after the tax refund. None if even highest_rate isn't enough.
+    """
+
+    def final_position(rate):
+        return compare_annuity_with_saving(annuity, linear, rate)["final_position"]
+
+    low, high = 0.0, highest_rate
+    if final_position(low) >= 0:
+        return 0.0
+    if final_position(high) < 0:
+        return None
+
+    # The final position only grows with the savings rate, so halving the range always works
+    for _ in range(40):
+        middle = (low + high) / 2
+        if final_position(middle) < 0:
+            low = middle
+        else:
+            high = middle
+    return round(high, 4)
+
+
 def summarize(schedule):
     return {
         "payoff_months": len(schedule),

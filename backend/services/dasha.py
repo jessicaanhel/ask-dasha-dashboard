@@ -42,7 +42,8 @@ How to answer:
 - Amounts are in euro unless the page says otherwise.
 - Explain how things work and what numbers mean. You can compare options, but you are not a
   licensed financial or tax advisor: for big decisions, suggest checking with one.
-- Answer in the language the user writes in."""
+- Answer in the language the user writes in. When that isn't clear (a very short question),
+  use "page_language" from the page data: nl = Dutch (the default), en = English."""
 
 
 class DashaInputError(ValueError):
