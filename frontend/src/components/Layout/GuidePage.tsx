@@ -72,8 +72,9 @@ export const GuidePage: React.FC<GuidePageProps> = ({ id, children }) => {
         </Card>
       )}
 
-      {/* Links to the other questions: helps visitors, and helps search engines find every page */}
-      {id !== 'privacy' && (
+      {/* Links to the other questions: helps visitors, and helps search engines find every page.
+          Not on the main page, which stays just the calculator; its sidebar lists them already. */}
+      {id !== 'privacy' && id !== 'home' && (
         <nav aria-label={t.layout.relatedTitle} style={{ marginTop: 20 }}>
           <h2 style={{ ...subheadingStyle, fontSize: 15 }}>{t.layout.relatedTitle}</h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>

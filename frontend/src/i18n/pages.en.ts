@@ -9,55 +9,6 @@ export const pagesEn: PagesContent = {
       'Calculate a Dutch mortgage in English: gross and net monthly costs after the interest deduction, annuity vs linear, and today’s rates. Made for expats.',
     heading: 'Dutch mortgage calculator in English',
     menuLabel: 'Mortgage calculator',
-    intro:
-      'See what a Dutch mortgage really costs per month: gross, and net after the mortgage interest deduction. ' +
-      'Compare annuity and linear, see what extra repayments save and what you keep when you sell. Every ' +
-      'Dutch term is explained below.',
-    sections: [
-      {
-        heading: 'Dutch mortgage words, explained',
-        paragraphs: [
-          'Hypotheekrenteaftrek (mortgage interest deduction): you can deduct the interest on the loan for your ' +
-            'own home from your taxable income, for at most 30 years. In 2026 the deduction rate is at most 37.56%.',
-          'Eigenwoningforfait (notional rental value): an amount added to your income for living in your own ' +
-            'home, 0.35% of the WOZ value for most homes in 2026. It lowers your refund a little.',
-          'WOZ-waarde: the value your municipality gives your home every year, used for local taxes and the ' +
-            'eigenwoningforfait. It is not the sale price.',
-          'Annuïteit and lineair (annuity and linear): the two ways to repay. Annuity is the same payment every ' +
-            'month; linear repays the same amount every month, so the payment starts higher and goes down.',
-          'Kosten koper (buyer’s costs): transfer tax (2% for a home you live in yourself, 0% for some first-time ' +
-            'buyers), plus notary, valuation and advice.',
-          'NHG (Nationale Hypotheek Garantie): a guarantee that gives a lower interest rate on loans up to a ' +
-            'yearly limit. Rentevaste periode: how long your interest rate is fixed.',
-        ],
-      },
-      {
-        heading: 'What isn’t included',
-        paragraphs: [
-          'Insurance, ground lease (erfpacht), maintenance and advisor fees are not in the monthly cost. The ' +
-            'result is an estimate, not financial advice.',
-        ],
-      },
-    ],
-    faq: [
-      {
-        question: 'Can expats get the Dutch mortgage interest deduction?',
-        answer:
-          'If the home is your main residence and you pay Dutch income tax on it, the same rules apply as for ' +
-          'anyone else. Check your own situation with a tax advisor if you also have income or a home abroad.',
-      },
-      {
-        question: 'What is the difference between gross and net monthly cost?',
-        answer:
-          'Gross is what you pay the bank. Net is that minus the tax you get back. For €420,000 at 4.1% ' +
-          '(annuity) it is €2,029 gross and about €1,540 net in month 1.',
-      },
-      {
-        question: 'Where do the interest rates come from?',
-        answer:
-          'Rates from dozens of Dutch lenders are loaded daily from De Hypotheker. One click uses a rate in the calculator.',
-      },
-    ],
   },
 
   annuityVsLinear: {

@@ -9,46 +9,6 @@ export const pagesNl: PagesContent = {
       'Bereken gratis je bruto en netto maandlast, annuïteit of lineair, extra aflossen en winst bij verkoop. Met de hypotheekrentes van vandaag.',
     heading: 'Nederlandse hypotheekcalculator',
     menuLabel: 'Hypotheekcalculator',
-    intro:
-      'Bereken wat je hypotheek je echt per maand kost: bruto, en netto na de hypotheekrenteaftrek. ' +
-      'Vergelijk annuïteit en lineair, zie wat extra aflossen oplevert en wat je overhoudt als je verkoopt.',
-    sections: [
-      {
-        heading: 'Hoe rekent deze calculator?',
-        paragraphs: [
-          'De bruto maandlast is rente plus aflossing. Bij annuïteit is dat elke maand hetzelfde bedrag, ' +
-            'bij lineair los je elke maand hetzelfde bedrag af en daalt de maandlast.',
-          'Netto trek je de belastingteruggave eraf: (rente − eigenwoningforfait) × aftrektarief. In 2026 is ' +
-            'het aftrektarief maximaal 37,56% en het eigenwoningforfait 0,35% van de WOZ-waarde. Hypotheekrente ' +
-            'is maximaal 30 jaar aftrekbaar.',
-        ],
-      },
-      {
-        heading: 'Wat zit er niet in?',
-        paragraphs: [
-          'Verzekeringen, erfpacht, onderhoud en de kosten van je adviseur zitten niet in de maandlast. De ' +
-            'uitkomst is een schatting en geen financieel advies.',
-        ],
-      },
-    ],
-    faq: [
-      {
-        question: 'Wat is het verschil tussen bruto en netto maandlast?',
-        answer:
-          'Bruto is wat je aan de bank betaalt. Netto is dat bedrag min de belasting die je terugkrijgt via de ' +
-          'hypotheekrenteaftrek. Bij €420.000 tegen 4,1% (annuïteit) is dat €2.029 bruto en ongeveer €1.540 netto in maand 1.',
-      },
-      {
-        question: 'Hoe lang heb je recht op hypotheekrenteaftrek?',
-        answer: 'Maximaal 30 jaar (360 maanden) voor dezelfde eigenwoningschuld.',
-      },
-      {
-        question: 'Waar komen de hypotheekrentes vandaan?',
-        answer:
-          'De rentes van tientallen geldverstrekkers komen dagelijks van De Hypotheker. Met één klik gebruik je ' +
-          'een rente in de calculator.',
-      },
-    ],
   },
 
   annuityVsLinear: {
