@@ -40,6 +40,15 @@ const NAV_ITEMS: NavItem[] = [
       </svg>
     ),
   },
+  {
+    page: 'blog',
+    icon: (
+      <svg {...iconProps}>
+        <path d="M5 4h11l3 3v13H5z" />
+        <path d="M8 10h8M8 14h8M8 18h5" />
+      </svg>
+    ),
+  },
 ];
 
 interface SidebarProps {
