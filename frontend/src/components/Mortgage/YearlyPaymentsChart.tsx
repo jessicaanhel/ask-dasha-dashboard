@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { COLORS } from '../../theme/tokens';
 import { formatCompactNumber } from '../../utils/format';
+import { useTexts } from '../../i18n/LanguageContext';
 
 export interface MortgageYear {
   year: number;
@@ -61,6 +62,7 @@ export const YearlyPaymentsChart: React.FC<YearlyPaymentsChartProps> = ({
   perMonth = false,
 }) => {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const t = useTexts();
   const yearly = perMonth ? yearlyTotals.map(toMonthlyAverage) : yearlyTotals;
 
   if (yearly.length === 0) return null;
@@ -152,7 +154,7 @@ export const YearlyPaymentsChart: React.FC<YearlyPaymentsChartProps> = ({
                   fill={COLORS.textMuted}
                   textAnchor="middle"
                 >
-                  Yr {row.year}
+                  {t.chart.yearShort(row.year)}
                 </text>
               )}
             </g>
@@ -180,17 +182,25 @@ export const YearlyPaymentsChart: React.FC<YearlyPaymentsChartProps> = ({
           }}
         >
           <div style={{ fontWeight: 700, marginBottom: 2 }}>
-            Year {hovered.year}
-            {perMonth && ' · per month'}
-            {hovered.months < 12 && ` (${hovered.months} mo)`}
+            {t.chart.year(hovered.year)}
+            {perMonth && t.chart.perMonthSuffix}
+            {hovered.months < 12 && t.chart.shortYear(hovered.months)}
           </div>
           <div style={{ color: PRINCIPAL_COLOR }}>
-            Principal {formatEur(hovered.principal_paid)}
+            {t.chart.principal} {formatEur(hovered.principal_paid)}
           </div>
-          <div style={{ color: INTEREST_COLOR }}>Interest {formatEur(hovered.interest_paid)}</div>
-          <div style={{ color: TAX_REFUND_COLOR }}>Tax refund −{formatEur(hovered.tax_refund)}</div>
-          <div>Net / month {formatEur(hovered.avg_net_payment)}</div>
-          <div style={{ color: COLORS.textMuted }}>Left {formatEur(hovered.remaining_balance)}</div>
+          <div style={{ color: INTEREST_COLOR }}>
+            {t.chart.interest} {formatEur(hovered.interest_paid)}
+          </div>
+          <div style={{ color: TAX_REFUND_COLOR }}>
+            {t.chart.taxRefund} −{formatEur(hovered.tax_refund)}
+          </div>
+          <div>
+            {t.chart.netPerMonth} {formatEur(hovered.avg_net_payment)}
+          </div>
+          <div style={{ color: COLORS.textMuted }}>
+            {t.chart.left} {formatEur(hovered.remaining_balance)}
+          </div>
         </div>
       )}
     </div>

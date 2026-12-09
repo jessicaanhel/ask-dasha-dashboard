@@ -3,7 +3,9 @@ import pytest
 from app import app
 from services.mortgage import (
     add_sale_projection,
+    break_even_savings_rate,
     build_schedule,
+    compare_annuity_with_saving,
     monthly_annuity_payment,
     summarize,
     summarize_milestones,
@@ -105,3 +107,58 @@ def test_rates_api_rejects_bad_input(client):
     # Validated before any request to De Hypotheker is made
     assert client.get("/api/mortgage/rates?rate_basis=x").status_code == 400
     assert client.get("/api/mortgage/rates?fixed_period=3").status_code == 400
+
+
+def annuity_and_linear():
+    return (
+        build_schedule(LOAN, RATE, 30, WOZ),
+        build_schedule(LOAN, RATE, 30, WOZ, loan_type="linear"),
+    )
+
+
+def test_saving_at_home_ends_short_by_the_extra_interest():
+    annuity, linear = annuity_and_linear()
+    comparison = compare_annuity_with_saving(annuity, linear, savings_rate=0)
+
+    # With 0% on the pot, annuity + saving loses exactly the extra net interest annuity pays
+    assert comparison["final_position"] == pytest.approx(
+        -comparison["extra_net_interest_annuity"], abs=0.01
+    )
+    assert comparison["first_month_difference"] > 0  # linear starts more expensive
+    assert comparison["crossover_month"] < comparison["pot_empty_month"] <= 360
+    assert comparison["milestones"][-1]["extra_debt"] == 0  # both loans paid off
+
+
+def test_position_is_pot_minus_extra_debt():
+    annuity, linear = annuity_and_linear()
+    milestone = compare_annuity_with_saving(annuity, linear, 0)["milestones"][0]
+
+    assert milestone["months"] == 60
+    assert milestone["position"] == pytest.approx(
+        milestone["savings_pot"] - milestone["extra_debt"], abs=0.01
+    )
+
+
+def test_break_even_rate_is_about_the_net_mortgage_rate():
+    annuity, linear = annuity_and_linear()
+    rate = break_even_savings_rate(annuity, linear)
+
+    # 4.1% interest minus the 37.56% tax refund is about 2.56%
+    assert rate == pytest.approx(RATE * (1 - 0.3756), abs=0.002)
+    assert compare_annuity_with_saving(annuity, linear, rate)["final_position"] == pytest.approx(
+        0, abs=50
+    )
+
+
+def test_mortgage_api_returns_annuity_vs_linear():
+    response = app.test_client().get("/api/mortgage?savings_rate=0.02")
+    comparison = response.get_json()["annuity_vs_linear"]
+
+    assert response.status_code == 200
+    assert comparison["savings_rate"] == 0.02
+    assert comparison["break_even_savings_rate"] is not None
+
+
+def test_mortgage_api_rejects_bad_savings_rate():
+    response = app.test_client().get("/api/mortgage?savings_rate=0.5")
+    assert response.status_code == 400

@@ -1,17 +1,13 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
-
-const TITLES: Record<string, string> = {
-  '/mortgage': 'Mortgage Calculator',
-  '/dasha': 'Ask Dasha',
-};
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export const TopBar: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pageId, t } = useLanguage();
 
   return (
     <div style={{ padding: '26px 36px 20px' }}>
-      <h2
+      {/* The page's only <h1>, which search engines read as its main topic */}
+      <h1
         style={{
           margin: 0,
           fontSize: 26,
@@ -19,8 +15,8 @@ export const TopBar: React.FC = () => {
           letterSpacing: '-0.01em',
         }}
       >
-        {TITLES[pathname] ?? ''}
-      </h2>
+        {pageId ? t.pages[pageId].heading : t.layout.notFoundTitle}
+      </h1>
     </div>
   );
 };

@@ -37,3 +37,10 @@ yarn-error.log*
 backend/apis/bitquery/orders.py
 node_modules/
 SPEC.md
+
+# frontend build output
+frontend/dist
+frontend/dist-ssr
+
+# promotion notes, kept out of git
+promotion/
