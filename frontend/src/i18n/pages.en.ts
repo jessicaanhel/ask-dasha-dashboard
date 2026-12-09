@@ -73,15 +73,6 @@ export const pagesEn: PagesContent = {
       '(annuity, 30 years) and a WOZ value of €450,000 that is €2,029 gross and about €1,540 net in the first month.',
     sections: [
       {
-        heading: 'How it is calculated',
-        paragraphs: [
-          'Refund per month = (interest − eigenwoningforfait ÷ 12) × deduction rate. In 2026 the deduction rate ' +
-            'is at most 37.56% and the eigenwoningforfait is 0.35% of the WOZ value.',
-          'Example: interest in month 1 = €420,000 × 4.1% ÷ 12 = €1,435. Forfait = €450,000 × 0.35% ÷ 12 = €131. ' +
-            'Refund = (€1,435 − €131) × 37.56% ≈ €490. Net = €2,029 − €490 = €1,540.',
-        ],
-      },
-      {
         heading: 'Why the net cost goes up over time',
         paragraphs: [
           'With an annuity the interest part shrinks every year, and so does your refund. In this example the ' +

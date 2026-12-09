@@ -82,15 +82,6 @@ export const pagesNl: PagesContent = {
       'netto in de eerste maand.',
     sections: [
       {
-        heading: 'Zo reken je het uit',
-        paragraphs: [
-          'Teruggave per maand = (rente − eigenwoningforfait ÷ 12) × aftrektarief. In 2026 is het aftrektarief ' +
-            'maximaal 37,56% en het eigenwoningforfait 0,35% van de WOZ-waarde.',
-          'Voorbeeld: rente in maand 1 = €420.000 × 4,1% ÷ 12 = €1.435. Forfait = €450.000 × 0,35% ÷ 12 = €131. ' +
-            'Teruggave = (€1.435 − €131) × 37,56% ≈ €490. Netto = €2.029 − €490 = €1.540.',
-        ],
-      },
-      {
         heading: 'Waarom stijgt je netto maandlast?',
         paragraphs: [
           'Bij annuïteit daalt het rentedeel elk jaar, en daarmee ook je teruggave. Je netto maandlast gaat in ' +

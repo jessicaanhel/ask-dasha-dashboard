@@ -257,23 +257,84 @@ const LoanTypeToggle: React.FC<{
   </div>
 );
 
-interface MortgageProps {
-  // Question pages open the calculator on what they're about, e.g. €300 extra repayment
-  initialInputs?: Partial<Inputs>;
-  initialPlanToSell?: boolean;
-  initialShowTable?: boolean;
+// The main page shows the whole calculator; each question page only the part it's about,
+// so the pages don't repeat each other
+export type CalculatorView =
+  | 'full'
+  | 'annuityVsLinear'
+  | 'netMonthly'
+  | 'extraOrSave'
+  | 'saleProfit';
+
+interface ViewSections {
+  chart: boolean;
+  // "Loan vs interest over time" with the 5/10/15-year table
+  milestones: boolean;
+  // The "open selling calculator" checkbox; the selling page has it open without the box
+  sellToggle: boolean;
+  comparison: boolean;
+  bankRates: boolean;
+  schedule: boolean;
 }
 
-export const Mortgage: React.FC<MortgageProps> = ({
-  initialInputs,
-  initialPlanToSell = false,
-  initialShowTable = false,
-}) => {
+const VIEW_SECTIONS: Record<CalculatorView, ViewSections> = {
+  full: {
+    chart: true,
+    milestones: true,
+    sellToggle: true,
+    // Lives on its own page, "Annuity or linear"
+    comparison: false,
+    bankRates: true,
+    schedule: true,
+  },
+  annuityVsLinear: {
+    chart: true,
+    milestones: false,
+    sellToggle: false,
+    comparison: true,
+    bankRates: false,
+    schedule: false,
+  },
+  netMonthly: {
+    chart: true,
+    milestones: false,
+    sellToggle: false,
+    comparison: false,
+    bankRates: false,
+    schedule: true,
+  },
+  extraOrSave: {
+    chart: false,
+    milestones: true,
+    sellToggle: false,
+    comparison: false,
+    bankRates: false,
+    schedule: false,
+  },
+  saleProfit: {
+    chart: false,
+    milestones: true,
+    sellToggle: false,
+    comparison: false,
+    bankRates: false,
+    schedule: false,
+  },
+};
+
+interface MortgageProps {
+  view?: CalculatorView;
+  // Question pages open the calculator on what they're about, e.g. €300 extra repayment
+  initialInputs?: Partial<Inputs>;
+}
+
+export const Mortgage: React.FC<MortgageProps> = ({ view = 'full', initialInputs }) => {
+  const show = VIEW_SECTIONS[view];
   const { language, t } = useLanguage();
   const [inputs, setInputs] = useState<Inputs>({ ...DEFAULT_INPUTS, ...initialInputs });
   const [loanType, setLoanType] = useState<LoanType>('annuity');
-  const [showTable, setShowTable] = useState(initialShowTable);
-  const [planToSell, setPlanToSell] = useState(initialPlanToSell);
+  // The net monthly page opens with the yearly overview, the selling page with the sale part
+  const [showTable, setShowTable] = useState(view === 'netMonthly');
+  const [planToSell, setPlanToSell] = useState(view === 'saleProfit');
   const [chartPerMonth, setChartPerMonth] = useState(false);
 
   const updateInput = (key: keyof Inputs, value: string) =>
@@ -404,71 +465,79 @@ export const Mortgage: React.FC<MortgageProps> = ({
         </div>
 
         {/* Chart */}
-        <div style={{ padding: '18px 24px', borderBottom: `1px solid ${COLORS.border}` }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 10,
-              marginBottom: 12,
-            }}
-          >
-            <span style={{ fontSize: 13, fontWeight: 600 }}>
-              {chartPerMonth ? t.mortgage.paidPerMonth : t.mortgage.paidPerYear}
-            </span>
+        {show.chart && (
+          <div style={{ padding: '18px 24px', borderBottom: `1px solid ${COLORS.border}` }}>
             <div
-              role="radiogroup"
-              aria-label={t.mortgage.chartAmounts}
               style={{
                 display: 'flex',
-                background: COLORS.background,
-                borderRadius: 10,
-                padding: 3,
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 10,
+                marginBottom: 12,
               }}
             >
-              {[
-                { perMonth: false, label: t.mortgage.perYear },
-                { perMonth: true, label: t.mortgage.perMonth },
-              ].map((option) => {
-                const active = option.perMonth === chartPerMonth;
-                return (
-                  <button
-                    key={option.label}
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setChartPerMonth(option.perMonth)}
-                    style={{
-                      padding: '5px 12px',
-                      borderRadius: 8,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      border: 'none',
-                      fontFamily: 'inherit',
-                      background: active ? COLORS.accent : 'transparent',
-                      color: active ? COLORS.background : COLORS.textSecondary,
-                    }}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
+              <span style={{ fontSize: 13, fontWeight: 600 }}>
+                {chartPerMonth ? t.mortgage.paidPerMonth : t.mortgage.paidPerYear}
+              </span>
+              <div
+                role="radiogroup"
+                aria-label={t.mortgage.chartAmounts}
+                style={{
+                  display: 'flex',
+                  background: COLORS.background,
+                  borderRadius: 10,
+                  padding: 3,
+                }}
+              >
+                {[
+                  { perMonth: false, label: t.mortgage.perYear },
+                  { perMonth: true, label: t.mortgage.perMonth },
+                ].map((option) => {
+                  const active = option.perMonth === chartPerMonth;
+                  return (
+                    <button
+                      key={option.label}
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setChartPerMonth(option.perMonth)}
+                      style={{
+                        padding: '5px 12px',
+                        borderRadius: 8,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        border: 'none',
+                        fontFamily: 'inherit',
+                        background: active ? COLORS.accent : 'transparent',
+                        color: active ? COLORS.background : COLORS.textSecondary,
+                      }}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-          <div style={{ fontSize: 13, color: COLORS.textSecondary, marginBottom: 12 }}>
-            <LegendItem color={PRINCIPAL_COLOR} label={t.mortgage.legendPrincipal} />
-            <LegendItem color={INTEREST_COLOR} label={t.mortgage.legendInterest} />
-            <LegendItem color={TAX_REFUND_COLOR} label={t.mortgage.legendRefund} />
-          </div>
-          <YearlyPaymentsChart yearly={yearly} perMonth={chartPerMonth} />
-          {(inputsRejected || !allValid) && (
-            <div style={{ fontSize: 12, color: COLORS.negative, marginTop: 8 }}>
-              {t.mortgage.outOfRange}
+            <div style={{ fontSize: 13, color: COLORS.textSecondary, marginBottom: 12 }}>
+              <LegendItem color={PRINCIPAL_COLOR} label={t.mortgage.legendPrincipal} />
+              <LegendItem color={INTEREST_COLOR} label={t.mortgage.legendInterest} />
+              <LegendItem color={TAX_REFUND_COLOR} label={t.mortgage.legendRefund} />
             </div>
-          )}
-        </div>
+            <YearlyPaymentsChart yearly={yearly} perMonth={chartPerMonth} />
+            {(inputsRejected || !allValid) && (
+              <div style={{ fontSize: 12, color: COLORS.negative, marginTop: 8 }}>
+                {t.mortgage.outOfRange}
+              </div>
+            )}
+          </div>
+        )}
+        {/* Without the chart the out-of-range note still needs a place */}
+        {!show.chart && (inputsRejected || !allValid) && (
+          <div style={{ fontSize: 12, color: COLORS.negative, padding: '12px 24px 0' }}>
+            {t.mortgage.outOfRange}
+          </div>
+        )}
 
         {/* Controls */}
         <div style={{ padding: '22px 24px' }}>
@@ -498,31 +567,33 @@ export const Mortgage: React.FC<MortgageProps> = ({
         </div>
       </Card>
 
-      {milestones.length > 0 && (
+      {show.milestones && milestones.length > 0 && (
         <Card style={{ marginTop: 20 }}>
           <div style={sectionTitleStyle}>{t.mortgage.loanVsInterestTitle}</div>
           <div style={{ fontSize: 12, color: COLORS.textMuted, marginBottom: 12 }}>
             {t.mortgage.loanVsInterestIntro}
           </div>
-          <label
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: 'pointer',
-              marginBottom: planToSell ? 16 : 12,
-            }}
-          >
-            <input
-              type="checkbox"
-              checked={planToSell}
-              onChange={(e) => setPlanToSell(e.target.checked)}
-              style={{ accentColor: COLORS.accent }}
-            />
-            {t.mortgage.openSellingCalculator}
-          </label>
+          {show.sellToggle && (
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer',
+                marginBottom: planToSell ? 16 : 12,
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={planToSell}
+                onChange={(e) => setPlanToSell(e.target.checked)}
+                style={{ accentColor: COLORS.accent }}
+              />
+              {t.mortgage.openSellingCalculator}
+            </label>
+          )}
           {planToSell && (
             <div
               style={{
@@ -561,7 +632,7 @@ export const Mortgage: React.FC<MortgageProps> = ({
         </Card>
       )}
 
-      {data?.annuity_vs_linear && (
+      {show.comparison && data?.annuity_vs_linear && (
         <Card style={{ marginTop: 20 }}>
           <div style={sectionTitleStyle}>{t.mortgage.comparisonTitle}</div>
           <div style={{ fontSize: 12, color: COLORS.textMuted, marginBottom: 14 }}>
@@ -575,34 +646,38 @@ export const Mortgage: React.FC<MortgageProps> = ({
         </Card>
       )}
 
-      <BankRatesPanel
-        loanType={loanType}
-        loanAmount={Number(debouncedInputs.loanAmount) || 0}
-        wozValue={Number(debouncedInputs.wozValue) || 0}
-        years={Number(debouncedInputs.years) || 30}
-        onUseRate={(rate) => updateInput('interestPercent', String(rate))}
-      />
+      {show.bankRates && (
+        <BankRatesPanel
+          loanType={loanType}
+          loanAmount={Number(debouncedInputs.loanAmount) || 0}
+          wozValue={Number(debouncedInputs.wozValue) || 0}
+          years={Number(debouncedInputs.years) || 30}
+          onUseRate={(rate) => updateInput('interestPercent', String(rate))}
+        />
+      )}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', margin: '14px 4px' }}>
         <div style={{ fontSize: 12, color: COLORS.textMuted, maxWidth: 620 }}>
           {t.mortgage.footerNote}
         </div>
-        <button
-          onClick={() => setShowTable((value) => !value)}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: '#8fa8ff',
-            fontSize: 13,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {showTable ? t.mortgage.hideSchedule : t.mortgage.showSchedule}
-        </button>
+        {show.schedule && (
+          <button
+            onClick={() => setShowTable((value) => !value)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#8fa8ff',
+              fontSize: 13,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {showTable ? t.mortgage.hideSchedule : t.mortgage.showSchedule}
+          </button>
+        )}
       </div>
 
-      {showTable && (
+      {show.schedule && showTable && (
         <Card>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>

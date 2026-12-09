@@ -17,12 +17,12 @@ const PAGE_ELEMENTS: Record<PageId, React.ReactElement> = {
   ),
   annuityVsLinear: (
     <GuidePage id="annuityVsLinear">
-      <Mortgage />
+      <Mortgage view="annuityVsLinear" />
     </GuidePage>
   ),
   netMonthly: (
     <GuidePage id="netMonthly">
-      <Mortgage initialShowTable />
+      <Mortgage view="netMonthly" />
     </GuidePage>
   ),
   wozHistory: (
@@ -32,12 +32,12 @@ const PAGE_ELEMENTS: Record<PageId, React.ReactElement> = {
   ),
   extraOrSave: (
     <GuidePage id="extraOrSave">
-      <Mortgage initialInputs={{ extraPayment: '300' }} />
+      <Mortgage view="extraOrSave" initialInputs={{ extraPayment: '300' }} />
     </GuidePage>
   ),
   saleProfit: (
     <GuidePage id="saleProfit">
-      <Mortgage initialPlanToSell />
+      <Mortgage view="saleProfit" />
     </GuidePage>
   ),
   // Only text: the Dutch mortgage words explained, mainly for expats
