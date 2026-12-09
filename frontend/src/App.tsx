@@ -40,6 +40,8 @@ const PAGE_ELEMENTS: Record<PageId, React.ReactElement> = {
       <Mortgage initialPlanToSell />
     </GuidePage>
   ),
+  // Only text: the Dutch mortgage words explained, mainly for expats
+  mortgageTerms: <GuidePage id="mortgageTerms" />,
   dasha: <Dasha />,
   privacy: <GuidePage id="privacy" />,
 };

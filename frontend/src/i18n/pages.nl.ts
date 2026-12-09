@@ -9,46 +9,6 @@ export const pagesNl: PagesContent = {
       'Bereken gratis je bruto en netto maandlast, annuïteit of lineair, extra aflossen en winst bij verkoop. Met de hypotheekrentes van vandaag.',
     heading: 'Nederlandse hypotheekcalculator',
     menuLabel: 'Hypotheekcalculator',
-    intro:
-      'Bereken wat je hypotheek je echt per maand kost: bruto, en netto na de hypotheekrenteaftrek. ' +
-      'Vergelijk annuïteit en lineair, zie wat extra aflossen oplevert en wat je overhoudt als je verkoopt.',
-    sections: [
-      {
-        heading: 'Hoe rekent deze calculator?',
-        paragraphs: [
-          'De bruto maandlast is rente plus aflossing. Bij annuïteit is dat elke maand hetzelfde bedrag, ' +
-            'bij lineair los je elke maand hetzelfde bedrag af en daalt de maandlast.',
-          'Netto trek je de belastingteruggave eraf: (rente − eigenwoningforfait) × aftrektarief. In 2026 is ' +
-            'het aftrektarief maximaal 37,56% en het eigenwoningforfait 0,35% van de WOZ-waarde. Hypotheekrente ' +
-            'is maximaal 30 jaar aftrekbaar.',
-        ],
-      },
-      {
-        heading: 'Wat zit er niet in?',
-        paragraphs: [
-          'Verzekeringen, erfpacht, onderhoud en de kosten van je adviseur zitten niet in de maandlast. De ' +
-            'uitkomst is een schatting en geen financieel advies.',
-        ],
-      },
-    ],
-    faq: [
-      {
-        question: 'Wat is het verschil tussen bruto en netto maandlast?',
-        answer:
-          'Bruto is wat je aan de bank betaalt. Netto is dat bedrag min de belasting die je terugkrijgt via de ' +
-          'hypotheekrenteaftrek. Bij €420.000 tegen 4,1% (annuïteit) is dat €2.029 bruto en ongeveer €1.540 netto in maand 1.',
-      },
-      {
-        question: 'Hoe lang heb je recht op hypotheekrenteaftrek?',
-        answer: 'Maximaal 30 jaar (360 maanden) voor dezelfde eigenwoningschuld.',
-      },
-      {
-        question: 'Waar komen de hypotheekrentes vandaan?',
-        answer:
-          'De rentes van tientallen geldverstrekkers komen dagelijks van De Hypotheker. Met één klik gebruik je ' +
-          'een rente in de calculator.',
-      },
-    ],
   },
 
   annuityVsLinear: {
@@ -299,6 +259,115 @@ export const pagesNl: PagesContent = {
         answer:
           'Nee, over winst op je eigen woning betaal je geen inkomstenbelasting. Koop je een nieuw huis, let dan ' +
           'op de bijleenregeling: gebruik je de overwaarde niet, dan is een deel van je nieuwe hypotheek niet aftrekbaar.',
+      },
+    ],
+  },
+
+  mortgageTerms: {
+    title: 'Hypotheekbegrippen uitgelegd in gewone taal | Vraag Dasha',
+    description:
+      'Wat is hypotheekrenteaftrek, eigenwoningforfait, NHG of de bijleenregeling? Alle hypotheekbegrippen kort en duidelijk uitgelegd.',
+    heading: 'Hypotheekbegrippen uitgelegd',
+    menuLabel: 'Hypotheekbegrippen',
+    intro:
+      'Een huis kopen komt met een eigen woordenlijst. Hier staan de belangrijkste hypotheekbegrippen in ' +
+      'gewone taal, in de volgorde waarin je ze meestal tegenkomt.',
+    sections: [
+      {
+        heading: 'Hypotheekrenteaftrek',
+        paragraphs: [
+          'Je mag de rente over de lening voor je eigen huis aftrekken van je belastbaar inkomen, maximaal 30 ' +
+            'jaar. In 2026 is het aftrektarief maximaal 37,56%, ook als je in een hogere schijf zit. Daardoor ' +
+            'is je netto maandlast lager dan wat je aan de bank betaalt.',
+        ],
+      },
+      {
+        heading: 'Eigenwoningforfait',
+        paragraphs: [
+          'Een bedrag dat bij je inkomen wordt opgeteld omdat je in je eigen huis woont: in 2026 0,35% van de ' +
+            'WOZ-waarde voor de meeste woningen. Het verlaagt je hypotheekrenteaftrek een beetje.',
+        ],
+      },
+      {
+        heading: 'WOZ-waarde',
+        paragraphs: [
+          'De waarde die je gemeente elk jaar aan je huis geeft, voor de gemeentelijke belastingen en het ' +
+            'eigenwoningforfait. Het is de waarde op 1 januari van het jaar ervoor, dus loopt achter op de ' +
+            'markt, en het is geen verkoopprijs.',
+        ],
+      },
+      {
+        heading: 'Annuïteit en lineair',
+        paragraphs: [
+          'De twee gebruikelijke manieren van aflossen. Annuïteit: elke maand hetzelfde bedrag, in het begin ' +
+            'vooral rente. Lineair: elke maand dezelfde aflossing, dus de maandlast begint hoger en daalt, en ' +
+            'je betaalt in totaal minder rente.',
+        ],
+      },
+      {
+        heading: 'Aflossen en extra aflossen',
+        paragraphs: [
+          'Aflossen is de lening zelf terugbetalen. Bij de meeste geldverstrekkers mag je elk jaar 10% (soms ' +
+            '20%) van de oorspronkelijke hypotheek extra aflossen zonder boete; kijk in je voorwaarden.',
+        ],
+      },
+      {
+        heading: 'Rentevaste periode',
+        paragraphs: [
+          'Hoe lang je rente vaststaat, bijvoorbeeld 10 of 20 jaar. Daarna doet de geldverstrekker een nieuw ' +
+            'rentevoorstel voor de rest van de looptijd.',
+        ],
+      },
+      {
+        heading: 'NHG (Nationale Hypotheek Garantie)',
+        paragraphs: [
+          'Een garantie voor hypotheken tot een jaarlijkse grens. Met NHG krijg je meestal een lagere rente, ' +
+            'en het beschermt je als je door bijvoorbeeld een scheiding of werkloosheid niet meer kunt betalen.',
+        ],
+      },
+      {
+        heading: 'Kosten koper en overdrachtsbelasting',
+        paragraphs: [
+          'Kosten koper betaal je bovenop de koopprijs: overdrachtsbelasting (2% voor een huis waar je zelf ' +
+            'gaat wonen, 0% voor starters onder voorwaarden), plus notaris, taxatie en advies. "K.k." in een ' +
+            'advertentie betekent dat deze kosten erbovenop komen; bij "v.o.n." (vrij op naam, vaak bij ' +
+            'nieuwbouw) betaalt de verkoper ze.',
+        ],
+      },
+      {
+        heading: 'Overwaarde en restschuld',
+        paragraphs: [
+          'Overwaarde is wat je huis meer waard is dan de lening die nog openstaat. Restschuld is de lening die ' +
+            'nog over is; verkoop je voor minder dan je schuldig bent, dan is het de schuld die na de verkoop overblijft.',
+        ],
+      },
+      {
+        heading: 'Bijleenregeling',
+        paragraphs: [
+          'Verkoop je je huis en koop je een nieuw, dan moet de overwaarde in het nieuwe huis. Gebruik je die ' +
+            'niet, dan is het deel van je nieuwe hypotheek dat je ermee had kunnen betalen niet aftrekbaar.',
+        ],
+      },
+      {
+        heading: 'Voorlopige aanslag',
+        paragraphs: [
+          'Vraag je die aan bij de Belastingdienst, dan krijg je je hypotheekrenteaftrek elke maand terug in ' +
+            'plaats van in één keer na je aangifte.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: 'Wat betekent k.k. in een huizenadvertentie?',
+        answer:
+          'Kosten koper: de koper betaalt de kosten bovenop de prijs, vooral 2% overdrachtsbelasting (0% voor ' +
+          'starters onder voorwaarden) plus notaris, taxatie en advies.',
+      },
+      {
+        question: 'Wat is het verschil tussen k.k. en v.o.n.?',
+        answer:
+          'Bij k.k. betaal je als koper de kosten zelf; bij v.o.n. (vrij op naam) zitten ze al in de prijs en ' +
+          'betaalt de verkoper ze. V.o.n. zie je vooral bij nieuwbouw.',
       },
     ],
   },
