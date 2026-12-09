@@ -1,9 +1,19 @@
+import os
+
 import anthropic
 from flask import Blueprint, Response, jsonify, request, stream_with_context
 
 from services.dasha import DashaInputError, DashaOfflineError, open_chat_stream
+from services.visitor_limits import DailyBudget, VisitorLimit, visitor_id
 
 dasha_bp = Blueprint("dasha", __name__)
+
+# Every question costs money at Anthropic, so there are limits per visitor and for everyone
+# together.
+# The daily total can be raised on the server with DASHA_DAILY_LIMIT, without a code change.
+QUESTIONS_PER_HOUR = VisitorLimit(max_requests=10, window_seconds=3600)
+QUESTIONS_PER_DAY = VisitorLimit(max_requests=30, window_seconds=24 * 3600)
+DAILY_BUDGET = DailyBudget(max_per_day=int(os.environ.get("DASHA_DAILY_LIMIT", "300")))
 
 OFFLINE_MESSAGE = (
     "Dasha is offline: the backend has no Claude API key. "
@@ -13,6 +23,19 @@ OFFLINE_MESSAGE = (
 
 @dasha_bp.route("/api/dasha/chat", methods=["POST"])
 def chat():
+    visitor = visitor_id()
+    wait_seconds = QUESTIONS_PER_HOUR.check(visitor) or QUESTIONS_PER_DAY.check(visitor)
+    if wait_seconds:
+        response = jsonify(
+            {"error": "Too many questions, try again later.", "code": "visitor_limit"}
+        )
+        return response, 429, {"Retry-After": str(wait_seconds)}
+    if not DAILY_BUDGET.take():
+        response = jsonify(
+            {"error": "Dasha's questions for today are used up.", "code": "daily_limit"}
+        )
+        return response, 429
+
     body = request.get_json(silent=True) or {}
 
     try:

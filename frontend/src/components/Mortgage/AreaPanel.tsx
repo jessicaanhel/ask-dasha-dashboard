@@ -106,8 +106,8 @@ const GrowthCard: React.FC<{
 const CHART_WIDTH = 420;
 const CHART_HEIGHT = 150;
 
-// Average WOZ value per year for the postcode
-const WozHistoryChart: React.FC<{ history: { year: number; avg_woz: number }[] }> = ({
+// Average WOZ value per year for the postcode (ApartmentPanel reuses it for one home)
+export const WozHistoryChart: React.FC<{ history: { year: number; avg_woz: number }[] }> = ({
   history,
 }) => {
   if (history.length === 0) return null;
@@ -198,7 +198,7 @@ export const AreaPanel: React.FC<AreaPanelProps> = ({ onUseGrowth, onUseWoz }) =
         }}
       >
         <div>
-          <div style={{ fontWeight: 700, fontSize: 14 }}>Price growth in your area</div>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>Price growth in this area</div>
           <div style={{ fontSize: 12, color: COLORS.textMuted }}>
             Enter a postcode to get suggestions for "House price growth / year"
           </div>

@@ -1,19 +1,82 @@
 import React from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from './components/Layout/DashboardLayout';
+import { GuidePage } from './components/Layout/GuidePage';
+import { ApartmentPanel } from './components/Mortgage/ApartmentPanel';
 import Mortgage from './pages/Mortgage';
 import Dasha from './pages/Dasha';
+import { LanguageProvider, useTexts } from './i18n/LanguageContext';
+import { LANGUAGES, PAGE_IDS, PAGE_PATHS, PageId } from './site/pages';
+
+// What each page shows; the texts around it come from GuidePage
+const PAGE_ELEMENTS: Record<PageId, React.ReactElement> = {
+  home: (
+    <GuidePage id="home">
+      <Mortgage />
+    </GuidePage>
+  ),
+  annuityVsLinear: (
+    <GuidePage id="annuityVsLinear">
+      <Mortgage />
+    </GuidePage>
+  ),
+  netMonthly: (
+    <GuidePage id="netMonthly">
+      <Mortgage initialShowTable />
+    </GuidePage>
+  ),
+  wozHistory: (
+    <GuidePage id="wozHistory">
+      <ApartmentPanel />
+    </GuidePage>
+  ),
+  extraOrSave: (
+    <GuidePage id="extraOrSave">
+      <Mortgage initialInputs={{ extraPayment: '300' }} />
+    </GuidePage>
+  ),
+  saleProfit: (
+    <GuidePage id="saleProfit">
+      <Mortgage initialPlanToSell />
+    </GuidePage>
+  ),
+  dasha: <Dasha />,
+  privacy: <GuidePage id="privacy" />,
+};
+
+const NotFound: React.FC = () => {
+  const t = useTexts();
+  return (
+    <div style={{ fontSize: 14 }}>
+      <p>{t.layout.notFoundText}</p>
+      <Link to="/" style={{ textDecoration: 'underline' }}>
+        {t.layout.backHome}
+      </Link>
+    </div>
+  );
+};
 
 function App() {
   return (
-    <Routes>
-      <Route element={<DashboardLayout />}>
-        <Route path="/" element={<Navigate to="/mortgage" replace />} />
-        <Route path="/mortgage" element={<Mortgage />} />
-        <Route path="/dasha" element={<Dasha />} />
-        <Route path="*" element={<Navigate to="/mortgage" replace />} />
-      </Route>
-    </Routes>
+    <LanguageProvider>
+      <Routes>
+        <Route element={<DashboardLayout />}>
+          {PAGE_IDS.flatMap((id) =>
+            LANGUAGES.map((language) => (
+              <Route
+                key={`${id}-${language}`}
+                path={PAGE_PATHS[id][language]}
+                element={PAGE_ELEMENTS[id]}
+              />
+            )),
+          )}
+          {/* Old addresses from before the Dutch and English pages */}
+          <Route path="/mortgage" element={<Navigate to="/" replace />} />
+          <Route path="/dasha" element={<Navigate to={PAGE_PATHS.dasha.nl} replace />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </LanguageProvider>
   );
 }
 

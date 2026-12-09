@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export interface DashaMessage {
   role: 'user' | 'assistant';
@@ -38,6 +39,7 @@ export const DashaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // A ref, not state: page data changes on every slider move and shouldn't re-render the chat
   const pageDataRef = useRef<PageSnapshot | null>(null);
   const location = useLocation();
+  const { language, t } = useLanguage();
 
   const setPageData = useCallback((snapshot: PageSnapshot) => {
     pageDataRef.current = snapshot;
@@ -68,13 +70,25 @@ export const DashaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           body: JSON.stringify({
             messages: history,
             // Kept after leaving a page, so on the Dasha page she still knows e.g. the mortgage
-            page: { current_path: location.pathname, last_page_data: pageDataRef.current },
+            page: {
+              current_path: location.pathname,
+              last_page_data: pageDataRef.current,
+              // So she answers in the dashboard's language when the question doesn't show it
+              page_language: language,
+            },
           }),
         });
 
         if (!res.ok || !res.body) {
-          const body = await res.json().catch(() => null);
-          throw new Error(body?.error ?? 'Dasha could not answer right now.');
+          // The server's own error text is English, so show ours in the chosen language
+          if (res.status === 503) throw new Error(t.dasha.errors.offline);
+          if (res.status === 429) {
+            // Our own visitor or daily limit, or Claude itself being busy
+            const body = await res.json().catch(() => null);
+            const ownLimit = body?.code === 'visitor_limit' || body?.code === 'daily_limit';
+            throw new Error(ownLimit ? t.dasha.errors.limit : t.dasha.errors.busy);
+          }
+          throw new Error(t.dasha.errors.generic);
         }
 
         // The answer arrives as plain text chunks while Claude is writing it
@@ -86,14 +100,19 @@ export const DashaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           appendToAnswer(decoder.decode(value, { stream: true }));
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Dasha could not answer right now.');
+        // A network failure throws a TypeError with a browser message; show ours instead
+        setError(
+          err instanceof Error && !(err instanceof TypeError)
+            ? err.message
+            : t.dasha.errors.generic,
+        );
         // Drop the empty answer bubble, keep the question so it can be retried
         setMessages((prev) => (prev[prev.length - 1]?.content === '' ? prev.slice(0, -1) : prev));
       } finally {
         setStreaming(false);
       }
     },
-    [messages, streaming, location.pathname],
+    [messages, streaming, location.pathname, language, t],
   );
 
   const clear = useCallback(() => {
