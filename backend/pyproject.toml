@@ -1,3 +1,19 @@
+# Vercel installs the backend's packages from this list (it reads pyproject.toml before
+# requirements.txt). requirements.txt is what local installs and CI use; both lists must be the
+# same, which tests/test_dependencies.py checks. No [build-system]: the backend itself isn't a
+# package to install, only its dependencies are.
+[project]
+name = "vraag-dasha-backend"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "flask==3.1.2",
+    "gunicorn==23.0.0",
+    "flask-cors==6.0.1",
+    "requests==2.32.5",
+    "anthropic==2.6.0",
+]
+
 [tool.black]
 line-length = 100
 target-version = ["py313"]
