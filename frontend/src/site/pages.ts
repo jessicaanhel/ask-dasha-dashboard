@@ -10,6 +10,7 @@ export type PageId =
   | 'wozHistory'
   | 'extraOrSave'
   | 'saleProfit'
+  | 'mortgageTerms'
   | 'dasha'
   | 'privacy';
 
@@ -30,6 +31,7 @@ export const PAGE_PATHS: Record<PageId, Record<Language, string>> = {
   wozHistory: { nl: '/woz-waarde-historie', en: '/en/woz-value-history' },
   extraOrSave: { nl: '/extra-aflossen-of-sparen', en: '/en/extra-repayment-or-saving' },
   saleProfit: { nl: '/winst-verkoop-huis-berekenen', en: '/en/profit-selling-house' },
+  mortgageTerms: { nl: '/hypotheekbegrippen', en: '/en/dutch-mortgage-terms' },
   dasha: { nl: '/vraag-dasha', en: '/en/ask-dasha' },
   privacy: { nl: '/privacy', en: '/en/privacy' },
 };
@@ -44,6 +46,7 @@ export const GUIDE_PAGES: PageId[] = [
   'wozHistory',
   'extraOrSave',
   'saleProfit',
+  'mortgageTerms',
 ];
 
 // "/en/annuity-or-linear/" and "/en/annuity-or-linear" are the same page
