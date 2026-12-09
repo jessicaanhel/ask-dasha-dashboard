@@ -4,7 +4,15 @@
 import { en } from '../i18n/en';
 import { nl } from '../i18n/nl';
 import { PageContent } from '../i18n/pageTypes';
-import { Language, LANGUAGES, PAGE_PATHS, PageId, SITE_NAME, SITE_URL } from './pages';
+import {
+  findBlogPost,
+  Language,
+  LANGUAGES,
+  PAGE_PATHS,
+  PageId,
+  SITE_NAME,
+  SITE_URL,
+} from './pages';
 
 const PAGES: Record<Language, Record<PageId, PageContent>> = { nl: nl.pages, en: en.pages };
 
@@ -36,6 +44,28 @@ const structuredData = (id: PageId, language: Language) => {
       inLanguage: language,
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    });
+  }
+
+  // Articles: who wrote it and when, so search engines and AI assistants can show and date it
+  const post = findBlogPost(id);
+  if (post) {
+    const studio = {
+      '@type': 'Organization',
+      name: '1112studio',
+      url: 'https://www.1112studio.com/',
+    };
+    items.push({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: page.heading,
+      description: page.description,
+      inLanguage: language,
+      datePublished: post.published,
+      dateModified: post.published,
+      mainEntityOfPage: pageUrl(id, language),
+      author: studio,
+      publisher: studio,
     });
   }
 

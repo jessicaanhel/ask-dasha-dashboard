@@ -24,6 +24,11 @@ export const nl: Texts = {
     notFoundTitle: 'Pagina niet gevonden',
     notFoundText: 'Deze pagina bestaat niet (meer).',
     backHome: 'Naar de hypotheekcalculator',
+    blogNotice: 'Algemene informatie, geen financieel advies.',
+    publishedOn: (date: string) => `Gepubliceerd op ${date}`,
+    moreArticles: 'Meer artikelen',
+    readMore: 'Lees verder',
+    toolLink: (tool: string) => `Reken het zelf uit: ${tool}`,
   },
 
   offline: {

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from './components/Layout/DashboardLayout';
 import { GuidePage } from './components/Layout/GuidePage';
+import { BlogIndex } from './components/Layout/BlogIndex';
 import { ApartmentPanel } from './components/Mortgage/ApartmentPanel';
 import Mortgage from './pages/Mortgage';
 import Dasha from './pages/Dasha';
@@ -42,6 +43,15 @@ const PAGE_ELEMENTS: Record<PageId, React.ReactElement> = {
   ),
   // Only text: the Dutch mortgage words explained, mainly for expats
   mortgageTerms: <GuidePage id="mortgageTerms" />,
+  blog: (
+    <GuidePage id="blog">
+      <BlogIndex />
+    </GuidePage>
+  ),
+  // Articles are text only; GuidePage adds the date, the tool link and other articles
+  postBuyingCosts: <GuidePage id="postBuyingCosts" />,
+  postFixedRate: <GuidePage id="postFixedRate" />,
+  postTaxRefund: <GuidePage id="postTaxRefund" />,
   dasha: <Dasha />,
   privacy: <GuidePage id="privacy" />,
 };

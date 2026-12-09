@@ -24,6 +24,12 @@ export const en = {
     notFoundTitle: 'Page not found',
     notFoundText: 'This page doesn’t exist (anymore).',
     backHome: 'Go to the mortgage calculator',
+    blogNotice: 'General information, not financial advice.',
+    // "date" is already formatted, e.g. "9 December 2026"
+    publishedOn: (date: string) => `Published ${date}`,
+    moreArticles: 'More articles',
+    readMore: 'Read more',
+    toolLink: (tool: string) => `Work it out yourself: ${tool}`,
   },
 
   // When our server doesn't answer
