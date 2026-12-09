@@ -6,6 +6,9 @@ After=network.target
 User=ubuntu
 WorkingDirectory=/home/ubuntu/ask-dasha/backend
 EnvironmentFile=/etc/ask-dasha.env
+# One worker on purpose: the visitor limits and the cache live in its memory.
+# No --access-logfile on purpose, so no IP addresses are logged.
+# Optional in /etc/ask-dasha.env: DASHA_DAILY_LIMIT=300 (Dasha questions per day for everyone).
 ExecStart=/home/ubuntu/ask-dasha/backend/.venv/bin/gunicorn -w 1 --threads 4 -b 127.0.0.1:5001 app:app
 Restart=always
 RestartSec=5

@@ -1,17 +1,15 @@
-# dash.1112studio.com: Ask Dasha (private)
+# vraagdasha.nl: Vraag Dasha / Ask Dasha (public)
+# The site runs on Vercel now (vercel.json in the repo root). This file and
+# ask-dasha-backend.service are for moving to an own server later, e.g. once it's a business
+# and Vercel's free Hobby plan no longer applies.
 # Install on the server as /etc/caddy/Caddyfile (or import it from there). HTTPS is automatic.
 #
-# DNS: A record  dash.1112studio.com -> server IP
-# Login: generate the hash with `caddy hash-password` and put it in /etc/caddy/caddy.env as
-#   DASH_USER=...
-#   DASH_PASSWORD_HASH=...
+# DNS (at Mijndomein): A records for vraagdasha.nl and www.vraagdasha.nl -> server IP.
+# Only list domains here that point to this server, or Caddy keeps trying to get a certificate.
+#
+# Privacy: there is no `log` directive on purpose, so Caddy writes no access logs with IP addresses.
 
-dash.1112studio.com {
-	# Everything is private, the API as well as the pages
-	basic_auth {
-		{$DASH_USER} {$DASH_PASSWORD_HASH}
-	}
-
+vraagdasha.nl {
 	# Flask API (gunicorn, see ask-dasha-backend.service)
 	handle /api/* {
 		reverse_proxy 127.0.0.1:5001 {
@@ -20,12 +18,39 @@ dash.1112studio.com {
 		}
 	}
 
-	# React build (frontend/build), falling back to index.html for client-side routes
+	# Prerendered pages from `npm run build` (frontend/dist): /annuiteit-of-lineair is
+	# annuiteit-of-lineair/index.html. Unknown addresses get the 404 page below.
 	handle {
-		root * /home/ubuntu/ask-dasha/frontend/build
-		try_files {path} /index.html
+		root * /home/ubuntu/ask-dasha/frontend/dist
+		try_files {path} {path}/index.html
 		file_server
 	}
 
-	encode gzip
+	handle_errors 404 {
+		root * /home/ubuntu/ask-dasha/frontend/dist
+		rewrite * /404.html
+		file_server
+	}
+
+	# Files with a hash in their name never change, so browsers may keep them for a year
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	header {
+		# Everything (scripts, fonts, API) comes from this site itself
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+		# Other sites don't learn which page someone came from
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=(), browsing-topics=()"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	encode zstd gzip
+}
+
+# www leads to the one address, so search engines see a single site
+www.vraagdasha.nl {
+	redir https://vraagdasha.nl{uri} permanent
 }
