@@ -4,7 +4,7 @@ from flask import Flask
 from flask_cors import CORS
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from api import register_blueprints
+from routes import register_blueprints
 
 app = Flask(__name__)
 
