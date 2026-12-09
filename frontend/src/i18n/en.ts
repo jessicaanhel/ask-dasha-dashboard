@@ -115,6 +115,35 @@ export const en = {
     },
   },
 
+  // The two smaller tools on the question pages
+  netMonthlyTool: {
+    firstYearNet: 'Net per month in year 1',
+    firstYearRefund: 'Tax refund per month in year 1',
+    lastYearNet: 'Net per month in the last year',
+    totalRefund: 'Total tax refund',
+    tableTitle: 'What you really pay per month, year by year',
+    year: 'Year',
+    gross: 'Gross / mo',
+    refund: 'Refund / mo',
+    net: 'Net / mo',
+    note: 'Gross is what you pay the bank; net is that minus the mortgage interest deduction. The refund shrinks as you pay less interest, so the net amount rises over the years.',
+  },
+  extraOrSaveTool: {
+    savingsRate: 'Interest on your savings, after tax',
+    sooner: 'Mortgage-free sooner by',
+    grossSaved: 'Interest saved (gross)',
+    netSaved: 'Saved after the smaller tax refund',
+    netReturn: 'What repaying earns you, net',
+    perYear: (pct: string) => `${pct}% a year`,
+    netReturnHint: 'The mortgage rate after the tax refund',
+    noExtra: 'Set an extra repayment per month to see the effect.',
+    repayingWins: (net: string, savings: string) =>
+      `With these numbers, extra repayment earns more (about ${net}% a year, net) than saving at ${savings}%.`,
+    savingWins: (net: string, savings: string) =>
+      `With these numbers, saving at ${savings}% earns more than extra repayment (about ${net}% a year, net).`,
+    note: 'A comparison of numbers, not advice. Keep enough savings as a buffer: money in your home is hard to get back quickly. Tax on savings (box 3) is not included.',
+  },
+
   chart: {
     yearShort: (year: number) => `Yr ${year}`,
     year: (year: number) => `Year ${year}`,

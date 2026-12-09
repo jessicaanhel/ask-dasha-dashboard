@@ -4,6 +4,8 @@ import { DashboardLayout } from './components/Layout/DashboardLayout';
 import { GuidePage } from './components/Layout/GuidePage';
 import { BlogIndex } from './components/Layout/BlogIndex';
 import { ApartmentPanel } from './components/Mortgage/ApartmentPanel';
+import { NetMonthlyTool } from './components/Mortgage/NetMonthlyTool';
+import { ExtraOrSaveTool } from './components/Mortgage/ExtraOrSaveTool';
 import Mortgage from './pages/Mortgage';
 import Dasha from './pages/Dasha';
 import { LanguageProvider, useTexts } from './i18n/LanguageContext';
@@ -23,7 +25,7 @@ const PAGE_ELEMENTS: Record<PageId, React.ReactElement> = {
   ),
   netMonthly: (
     <GuidePage id="netMonthly">
-      <Mortgage view="netMonthly" />
+      <NetMonthlyTool />
     </GuidePage>
   ),
   wozHistory: (
@@ -33,7 +35,7 @@ const PAGE_ELEMENTS: Record<PageId, React.ReactElement> = {
   ),
   extraOrSave: (
     <GuidePage id="extraOrSave">
-      <Mortgage view="extraOrSave" initialInputs={{ extraPayment: '300' }} />
+      <ExtraOrSaveTool />
     </GuidePage>
   ),
   saleProfit: (

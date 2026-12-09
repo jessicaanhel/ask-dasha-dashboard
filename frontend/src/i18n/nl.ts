@@ -113,6 +113,34 @@ export const nl: Texts = {
     },
   },
 
+  netMonthlyTool: {
+    firstYearNet: 'Netto per maand in jaar 1',
+    firstYearRefund: 'Teruggave per maand in jaar 1',
+    lastYearNet: 'Netto per maand in het laatste jaar',
+    totalRefund: 'Totale belastingteruggave',
+    tableTitle: 'Wat je echt per maand betaalt, jaar voor jaar',
+    year: 'Jaar',
+    gross: 'Bruto / mnd',
+    refund: 'Teruggave / mnd',
+    net: 'Netto / mnd',
+    note: 'Bruto is wat je aan de bank betaalt; netto is dat min de hypotheekrenteaftrek. De teruggave daalt naarmate je minder rente betaalt, dus netto stijgt door de jaren heen.',
+  },
+  extraOrSaveTool: {
+    savingsRate: 'Rente op je spaargeld, na belasting',
+    sooner: 'Eerder hypotheekvrij',
+    grossSaved: 'Bespaarde rente (bruto)',
+    netSaved: 'Bespaard na minder teruggave',
+    netReturn: 'Wat aflossen je netto oplevert',
+    perYear: (pct: string) => `${pct}% per jaar`,
+    netReturnHint: 'De hypotheekrente na belastingteruggave',
+    noExtra: 'Vul een extra aflossing per maand in om het effect te zien.',
+    repayingWins: (net: string, savings: string) =>
+      `Bij deze getallen levert extra aflossen meer op (netto ongeveer ${net}% per jaar) dan sparen tegen ${savings}%.`,
+    savingWins: (net: string, savings: string) =>
+      `Bij deze getallen levert sparen tegen ${savings}% meer op dan extra aflossen (netto ongeveer ${net}% per jaar).`,
+    note: 'Een vergelijking van getallen, geen advies. Houd genoeg spaargeld als buffer: geld in je huis krijg je niet snel terug. Belasting op spaargeld (box 3) is niet meegerekend.',
+  },
+
   chart: {
     yearShort: (year: number) => `Jr ${year}`,
     year: (year: number) => `Jaar ${year}`,

@@ -23,9 +23,9 @@ import { useDashaPageData } from '../context/DashaContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { Texts } from '../i18n/en';
 
-type LoanType = 'annuity' | 'linear';
+export type LoanType = 'annuity' | 'linear';
 
-interface MortgageResponse {
+export interface MortgageResponse {
   summary: {
     first_payment: number;
     last_payment: number;
@@ -45,7 +45,7 @@ interface MortgageResponse {
 }
 
 // Values are strings so inputs can be cleared while typing; percentages are entered as e.g. 4.1
-interface Inputs {
+export interface Inputs {
   loanAmount: string;
   interestPercent: string;
   years: string;
@@ -61,7 +61,7 @@ interface Inputs {
   savingsPercent: string;
 }
 
-const DEFAULT_INPUTS: Inputs = {
+export const DEFAULT_INPUTS: Inputs = {
   loanAmount: '420000',
   interestPercent: '4.1',
   years: '30',
@@ -78,9 +78,9 @@ const DEFAULT_INPUTS: Inputs = {
 const LOAN_TYPES: LoanType[] = ['annuity', 'linear'];
 
 // Every slider's label is in the texts under mortgage.fields, by the same key
-type FieldKey = keyof Texts['mortgage']['fields'];
+export type FieldKey = keyof Texts['mortgage']['fields'];
 
-interface FieldConfig {
+export interface FieldConfig {
   key: FieldKey;
   min: number;
   max: number;
@@ -89,13 +89,13 @@ interface FieldConfig {
   suffix?: '€' | '%' | 'years' | 'perMonth';
 }
 
-const suffixText = (suffix: FieldConfig['suffix'], t: Texts) => {
+export const suffixText = (suffix: FieldConfig['suffix'], t: Texts) => {
   if (suffix === 'years') return t.mortgage.suffixYears;
   if (suffix === 'perMonth') return t.mortgage.suffixPerMonth;
   return suffix;
 };
 
-const FIELDS: FieldConfig[] = [
+export const FIELDS: FieldConfig[] = [
   { key: 'loanAmount', min: 50000, max: 1500000, step: 5000, suffix: '€' },
   {
     key: 'interestPercent',
@@ -150,11 +150,12 @@ const SALE_FIELDS: FieldConfig[] = [
   },
 ];
 
-const DEBOUNCE_MS = 200;
+export const DEBOUNCE_MS = 200;
 
-const isValidNumber = (value: string) => value.trim() !== '' && Number.isFinite(Number(value));
+export const isValidNumber = (value: string) =>
+  value.trim() !== '' && Number.isFinite(Number(value));
 
-const buildEndpoint = (inputs: Inputs, loanType: LoanType) => {
+export const buildEndpoint = (inputs: Inputs, loanType: LoanType) => {
   const params = new URLSearchParams({
     loan_type: loanType,
     loan_amount: inputs.loanAmount,
@@ -209,7 +210,7 @@ const LegendItem: React.FC<{ color: string; label: string }> = ({ color, label }
   </span>
 );
 
-const LoanTypeToggle: React.FC<{
+export const LoanTypeToggle: React.FC<{
   value: LoanType;
   onChange: (value: LoanType) => void;
   t: Texts;
@@ -259,12 +260,8 @@ const LoanTypeToggle: React.FC<{
 
 // The main page shows the whole calculator; each question page only the part it's about,
 // so the pages don't repeat each other
-export type CalculatorView =
-  | 'full'
-  | 'annuityVsLinear'
-  | 'netMonthly'
-  | 'extraOrSave'
-  | 'saleProfit';
+// Net monthly and extra repayment have their own tools (NetMonthlyTool, ExtraOrSaveTool)
+export type CalculatorView = 'full' | 'annuityVsLinear' | 'saleProfit';
 
 interface ViewSections {
   chart: boolean;
@@ -296,22 +293,6 @@ const VIEW_SECTIONS: Record<CalculatorView, ViewSections> = {
     bankRates: false,
     schedule: false,
   },
-  netMonthly: {
-    chart: true,
-    milestones: false,
-    sellToggle: false,
-    comparison: false,
-    bankRates: false,
-    schedule: true,
-  },
-  extraOrSave: {
-    chart: false,
-    milestones: true,
-    sellToggle: false,
-    comparison: false,
-    bankRates: false,
-    schedule: false,
-  },
   saleProfit: {
     chart: false,
     milestones: true,
@@ -323,18 +304,17 @@ const VIEW_SECTIONS: Record<CalculatorView, ViewSections> = {
 };
 
 interface MortgageProps {
+  // Which parts to show: the main page shows them all, a question page only its own part
   view?: CalculatorView;
-  // Question pages open the calculator on what they're about, e.g. €300 extra repayment
-  initialInputs?: Partial<Inputs>;
 }
 
-export const Mortgage: React.FC<MortgageProps> = ({ view = 'full', initialInputs }) => {
+export const Mortgage: React.FC<MortgageProps> = ({ view = 'full' }) => {
   const show = VIEW_SECTIONS[view];
   const { language, t } = useLanguage();
-  const [inputs, setInputs] = useState<Inputs>({ ...DEFAULT_INPUTS, ...initialInputs });
+  const [inputs, setInputs] = useState<Inputs>(DEFAULT_INPUTS);
   const [loanType, setLoanType] = useState<LoanType>('annuity');
-  // The net monthly page opens with the yearly overview, the selling page with the sale part
-  const [showTable, setShowTable] = useState(view === 'netMonthly');
+  // The selling page opens with the sale part
+  const [showTable, setShowTable] = useState(false);
   const [planToSell, setPlanToSell] = useState(view === 'saleProfit');
   const [chartPerMonth, setChartPerMonth] = useState(false);
 
