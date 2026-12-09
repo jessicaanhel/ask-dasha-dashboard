@@ -232,6 +232,116 @@ export const pagesEn: PagesContent = {
     ],
   },
 
+  mortgageTerms: {
+    title: 'Dutch mortgage terms explained in English | Ask Dasha',
+    description:
+      'Hypotheekrenteaftrek, eigenwoningforfait, WOZ, NHG, kosten koper and more: every Dutch mortgage word explained in plain English, for expats buying a home.',
+    heading: 'Dutch mortgage terms, explained',
+    menuLabel: 'Dutch mortgage terms',
+    intro:
+      'Buying a home in the Netherlands comes with its own words. Here they are in plain English, in the ' +
+      'order you usually meet them, with the Dutch term first because that is what your bank, notary and ' +
+      'house listings use.',
+    sections: [
+      {
+        heading: 'Hypotheekrenteaftrek (mortgage interest deduction)',
+        paragraphs: [
+          'You can deduct the interest on the loan for your own home from your taxable income, for at most 30 ' +
+            'years. In 2026 the deduction rate is at most 37.56%, even if you pay a higher tax rate. This is ' +
+            'why your net monthly cost is lower than what you pay the bank.',
+        ],
+      },
+      {
+        heading: 'Eigenwoningforfait (notional rental value)',
+        paragraphs: [
+          'An amount added to your income because you live in your own home: 0.35% of the WOZ value for most ' +
+            'homes in 2026. It lowers your mortgage interest deduction a little.',
+        ],
+      },
+      {
+        heading: 'WOZ-waarde (municipal property value)',
+        paragraphs: [
+          'The value your municipality gives your home every year, for local taxes and the ' +
+            'eigenwoningforfait. It is the value on 1 January of the previous year, so it lags behind the ' +
+            'market, and it is not the sale price.',
+        ],
+      },
+      {
+        heading: 'Annuïteit and lineair (annuity and linear)',
+        paragraphs: [
+          'The two usual ways to repay. Annuity: the same payment every month, mostly interest at first. ' +
+            'Linear: the same repayment every month, so the payment starts higher and goes down, and you pay ' +
+            'less interest in total.',
+        ],
+      },
+      {
+        heading: 'Aflossen and extra aflossen (repaying and extra repayment)',
+        paragraphs: [
+          'Aflossen is paying off the loan itself. Most lenders let you repay 10% (sometimes 20%) of the ' +
+            'original loan extra each year without a penalty; check your own conditions.',
+        ],
+      },
+      {
+        heading: 'Rentevaste periode (fixed-rate period)',
+        paragraphs: [
+          'How long your interest rate stays fixed, for example 10 or 20 years. After it ends, the lender ' +
+            'offers a new rate for the rest of the loan.',
+        ],
+      },
+      {
+        heading: 'NHG (Nationale Hypotheek Garantie)',
+        paragraphs: [
+          'A national guarantee for mortgages up to a yearly limit. With NHG lenders usually offer a lower ' +
+            'interest rate, and it protects you if you can’t pay after, for example, a divorce or job loss.',
+        ],
+      },
+      {
+        heading: 'Kosten koper and overdrachtsbelasting (buyer’s costs and transfer tax)',
+        paragraphs: [
+          'Kosten koper are the costs you pay on top of the price: transfer tax (overdrachtsbelasting, 2% for ' +
+            'a home you live in yourself, 0% for some first-time buyers under conditions), plus notary, ' +
+            'valuation and advice. In a listing, "k.k." means these costs come on top of the price; "v.o.n." ' +
+            '(vrij op naam, common for new builds) means the seller pays them.',
+        ],
+      },
+      {
+        heading: 'Overwaarde and restschuld (equity and remaining debt)',
+        paragraphs: [
+          'Overwaarde is what your home is worth above the remaining loan. Restschuld is the loan still left; ' +
+            'when you sell for less than you owe, it is the debt that remains after the sale.',
+        ],
+      },
+      {
+        heading: 'Bijleenregeling (additional borrowing rule)',
+        paragraphs: [
+          'When you sell and buy again, the equity from the old home is expected to go into the new one. If ' +
+            'you don’t use it, the part of the new mortgage that you could have paid with it is not deductible.',
+        ],
+      },
+      {
+        heading: 'Voorlopige aanslag (provisional assessment)',
+        paragraphs: [
+          'Ask the Belastingdienst for one and you get your mortgage interest refund every month, instead of ' +
+            'in one go after your tax return.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: 'What does k.k. mean in a Dutch house listing?',
+        answer:
+          'Kosten koper: the buyer pays the costs on top of the price, mainly 2% transfer tax (0% for some ' +
+          'first-time buyers) plus notary, valuation and advice.',
+      },
+      {
+        question: 'Do expats get the Dutch mortgage interest deduction?',
+        answer:
+          'If the home is your main residence and you pay Dutch income tax on it, the same rules apply as for ' +
+          'anyone else. With income or a home abroad, check your situation with a tax advisor.',
+      },
+    ],
+  },
+
   dasha: {
     title: 'Ask Dasha: Dutch mortgage questions in plain English | Ask Dasha',
     description:
