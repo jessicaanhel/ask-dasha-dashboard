@@ -176,6 +176,9 @@ def bank_rates():
             f"mortgage_rates:{loan_type}:{rate_basis}:{fixed_period}",
             RATES_CACHE_SECONDS,
             lambda: get_mortgage_rates(loan_type, rate_basis, fixed_period),
+            # If De Hypotheker is down, the last good rates are better than nothing; their own
+            # "updated_at" date shows on the page, so nobody mistakes them for today's
+            stale_on_error=True,
         )
     except (requests.RequestException, KeyError, ValueError):
         # No mock fallback on purpose: made-up bank rates would be misleading here

@@ -26,6 +26,12 @@ export const nl: Texts = {
     backHome: 'Naar de hypotheekcalculator',
   },
 
+  offline: {
+    cachedNotice: (date: string) =>
+      `De server reageert nu niet. Dit zijn de laatst geladen cijfers van ${date}.`,
+    serverDown: 'De server reageert nu niet. Probeer het zo opnieuw.',
+  },
+
   mortgage: {
     monthlyPayment: 'Maandlast',
     adviceNote: 'Indicatie, geen financieel advies',

@@ -26,6 +26,14 @@ export const en = {
     backHome: 'Go to the mortgage calculator',
   },
 
+  // When our server doesn't answer
+  offline: {
+    // "date" is already formatted, e.g. "9 Dec 2026, 14:05"
+    cachedNotice: (date: string) =>
+      `The server isn’t answering right now. These are the last numbers loaded on ${date}.`,
+    serverDown: 'The server isn’t answering right now. Try again in a moment.',
+  },
+
   mortgage: {
     monthlyPayment: 'Monthly payment',
     adviceNote: 'Estimate, not financial advice',

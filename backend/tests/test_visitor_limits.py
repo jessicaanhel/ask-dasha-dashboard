@@ -76,3 +76,28 @@ def test_cache_drops_the_oldest_entries_above_its_ceiling():
         for key in ["a", "b", "c"]:
             cache.cached(key, 60, lambda: key)
         assert list(cache._store) == ["b", "c"]
+
+
+def test_cache_returns_the_last_good_value_when_the_source_fails():
+    def failing_fetch():
+        raise ConnectionError("source is down")
+
+    with patch.dict(cache._store, clear=True), patch.object(cache.time, "time") as clock:
+        clock.return_value = 1000
+        assert cache.cached("rates", 60, lambda: {"rate": 4.1}) == {"rate": 4.1}
+
+        # An hour later the value is old, and the source fails
+        clock.return_value = 1000 + 3600
+        assert cache.cached("rates", 60, failing_fetch, stale_on_error=True) == {"rate": 4.1}
+
+
+def test_cache_still_raises_without_a_last_good_value():
+    def failing_fetch():
+        raise ConnectionError("source is down")
+
+    with patch.dict(cache._store, clear=True):
+        try:
+            cache.cached("rates", 60, failing_fetch, stale_on_error=True)
+            raise AssertionError("expected the fetch error")
+        except ConnectionError:
+            pass

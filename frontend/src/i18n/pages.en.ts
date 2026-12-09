@@ -292,15 +292,19 @@ export const pagesEn: PagesContent = {
   privacy: {
     title: 'Privacy | Ask Dasha',
     description:
-      'How Ask Dasha handles your data: no cookies, no tracking, no account, nothing stored in your browser.',
+      'How Ask Dasha handles your data: no cookies, no tracking, no account, no personal data stored.',
     heading: 'Privacy statement',
     menuLabel: 'Privacy',
     sections: [
       {
         heading: 'In short',
         paragraphs: [
-          'No cookies, no analytics or tracking, no ads and no account. This site stores nothing in your ' +
-            'browser. Fonts and scripts come from this site itself, not from Google or anyone else.',
+          'No cookies, no analytics or tracking, no ads and no account. Fonts and scripts come from this ' +
+            'site itself, not from Google or anyone else.',
+          'Your browser keeps only the last calculated results and mortgage rates (in localStorage), so you ' +
+            'still see them when our server briefly doesn’t answer. Those numbers stay on your own device ' +
+            'and go nowhere. Addresses and chats are not kept. You can clear them in your browser’s ' +
+            'settings (site data).',
         ],
       },
       {
